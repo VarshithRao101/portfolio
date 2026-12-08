@@ -2,6 +2,7 @@
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "trntbee-event",
   "compatibility_date": "2026-12-08",
+  "main": "worker.js",
   "assets": {
     "directory": "."
   }
