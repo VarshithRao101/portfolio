@@ -1,5 +1,19 @@
 # Workshop effects
 
+## Fur refinement
+
+Fur length reduced from 54 to 42, with density reduced from 45 to 38 on mobile and 85 to 72 on desktop. The larger size and slow rotation remain. This release includes the previously local text-mask and full-page pointer-color changes. The Originkit source is still byte-for-byte unchanged; tuning is supplied through wrapper props.
+
+## Larger, slower sphere and full-page pointer colors
+
+Hero size is now 900 on desktop / 850 on mobile, with rotation speed 12 and hover strength 16. The supplied Originkit source remains unchanged. The shared interaction module now moves three softly tinted discs across all five workshop pages, using its existing animation loop. The overlay ignores pointer events, preserves readable content, stops after settling, and is disabled for touch, reduced motion and the motion-pause control. It does not change the main site or shop. Responsive rendering and offscreen checks passed; these updates remain local until the next requested push.
+
+## Pointer-mask section and larger hero
+
+The workshop now includes a scoped adaptation of the supplied three-circle text-mask demo after its image gallery. HTML/CSS and a demand-driven requestAnimationFrame loop replace Pug/SCSS/GSAP. The mask uses yellow, ivory and charcoal, retains the native cursor, and remains static on touch devices or under pause/reduced motion. Pointer-follow, reduced-motion fallback and responsive checks passed.
+
+Furry Helix Ribbon size is now 730 (previously 549), with speed and hover strength reduced to 24 (previously 36). The supplied component itself remains unchanged. Hero rendering, 30 mobile layouts, pixel-budget and offscreen suspension checks passed. These latest changes are local and have not been pushed.
+
 ## Current hero: Furry Helix Ribbon
 
 The workshop hero now mounts `components/originkit/ui/furry-helix-ribbon.tsx`, copied byte-for-byte from the user-supplied Originkit export. MCP was unavailable; no replacement was recreated. SHA-256 matches the supplied file: `DC65816B63833A775C7615B27DE18F376151246D272F3C9BCBFFE288BD2F9208`.

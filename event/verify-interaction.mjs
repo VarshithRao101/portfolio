@@ -11,6 +11,15 @@ try{
  await page.locator('.motion-toggle').click();
  await page.evaluate(()=>scrollTo(0,400));await page.waitForTimeout(100);
  assert.notEqual(await page.locator('.hero').evaluate(el=>el.style.getPropertyValue('--scroll-shift')),'0px');
+ for (const file of ['index.html','school.html','college.html','programme.html','visit.html']) {
+  await page.goto(`http://localhost:4173/event/${file}`,{waitUntil:'networkidle'});
+  await page.mouse.move(200,250);await page.mouse.move(700,400,{steps:5});await page.waitForTimeout(150);
+  assert.equal(await page.locator('.workshop-pointer-field i').count(),3);
+  assert(await page.locator('.workshop-pointer-field').evaluate(el=>el.classList.contains('is-visible')));
+  assert.equal(await page.locator('.workshop-pointer-field').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+  await page.locator('.motion-toggle').click();
+  assert.equal(await page.locator('.workshop-pointer-field').evaluate(el=>getComputedStyle(el).display),'none');
+ }
  const touch=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
  const mobile=await touch.newPage();await mobile.goto('http://localhost:4173/',{waitUntil:'domcontentloaded'});await mobile.waitForFunction(()=>!!window.trntbeeSphereHero);
  await mobile.locator('.sh-canvas').scrollIntoViewIfNeeded();

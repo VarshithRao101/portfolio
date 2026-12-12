@@ -5,6 +5,12 @@ const stopped = () => reduced.matches || document.body.classList.contains('motio
 const trail = document.createElement('canvas');
 trail.className = 'workshop-trail'; trail.setAttribute('aria-hidden', 'true');
 document.body.append(trail);
+const field = document.createElement('div');
+field.className = 'workshop-pointer-field'; field.setAttribute('aria-hidden', 'true');
+field.innerHTML = '<i></i><i></i><i></i>';
+document.body.append(field);
+const discs = [...field.children];
+const discPositions = discs.map(() => ({ x: -100, y: -100 }));
 const context = trail.getContext('2d');
 let points = [], frame = 0, last = 0, dirty = true, active = false;
 let pointer = { x: -100, y: -100 }, ring = { x: -100, y: -100 };
@@ -27,7 +33,15 @@ function draw(now) {
     if (progress) progress.style.scale = `${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)} 1`;
     dirty = false;
   }
-  if (stopped() || !fine.matches) { points = []; return; }
+  if (stopped() || !fine.matches) { points = []; field.classList.remove('is-visible'); return; }
+  field.classList.toggle('is-visible', active);
+  let discDistance = 0;
+  discPositions.forEach((p, i) => {
+    const ease = 1 - Math.exp(-dt * [3.8, 5.8, 8][i]);
+    p.x += (pointer.x - p.x) * ease; p.y += (pointer.y - p.y) * ease;
+    discDistance += Math.abs(pointer.x - p.x) + Math.abs(pointer.y - p.y);
+    discs[i].style.transform = `translate3d(${p.x}px,${p.y}px,0) translate(-50%,-50%)`;
+  });
   points = points.filter(p => now - p.time < 430);
   for (const p of points) {
     const life = 1 - (now - p.time) / 430;
@@ -40,11 +54,14 @@ function draw(now) {
     context.beginPath(); context.arc(ring.x, ring.y, overLink ? 20 : 12, 0, Math.PI * 2);
     context.strokeStyle = '#ffdc7070'; context.lineWidth = 1; context.stroke();
   }
-  if (points.length || active && Math.hypot(pointer.x - ring.x, pointer.y - ring.y) > .15) request();
+  if (points.length || active && (Math.hypot(pointer.x - ring.x, pointer.y - ring.y) > .15 || discDistance > .2)) request();
 }
 addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' || stopped() || !fine.matches) return;
-  if (!active) ring = { x: e.clientX, y: e.clientY };
+  if (!active) {
+    ring = { x: e.clientX, y: e.clientY };
+    discPositions.forEach(p => { p.x = e.clientX; p.y = e.clientY; });
+  }
   active = true; pointer = { x: e.clientX, y: e.clientY };
   points.push({ ...pointer, time: performance.now() }); points = points.slice(-28);
   overLink = !!e.target.closest('a,button,summary,input,select');

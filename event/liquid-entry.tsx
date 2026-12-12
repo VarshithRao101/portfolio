@@ -16,8 +16,8 @@ function LiquidHero() {
     observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     return () => observer.disconnect();
   }, []);
-  return <FurryHelixRibbon speed={paused ? 0 : 36} size={549} furLength={54} furDensity={mobile ? 45 : 85}
-    hover={paused ? 0 : 36} baseColor="#77756b" color="#eee9d8"
+  return <FurryHelixRibbon speed={paused ? 0 : 12} size={mobile ? 850 : 900} furLength={42} furDensity={mobile ? 38 : 72}
+    hover={paused ? 0 : 16} baseColor="#77756b" color="#eee9d8"
     coreLook={{ show: true, color: '#ffcc32', glow: 35 }}
     background="#171918" style={{ width: '100%', height: '100%', minWidth: 0, minHeight: 0 }} />;
 }
