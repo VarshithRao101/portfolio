@@ -1,0 +1,10 @@
+.workshop-trail{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.detail-reading-progress{position:fixed;top:0;left:0;width:100%;height:2px;background:#ffcc32;transform-origin:left;scale:0 1;pointer-events:none;z-index:50}
+.liquid-art{translate:0 var(--scroll-shift,0px)}
+.interactive-surface{position:relative;isolation:isolate;overflow:hidden}
+.interactive-surface:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(180px circle at var(--hover-x,50%) var(--hover-y,50%),#fff2,transparent 70%);opacity:0;transition:opacity .55s}
+.interactive-surface:hover:after{opacity:1}
+.page-directory a,.detail-grid article{transition:border-color .5s,box-shadow .5s,background .5s}
+.detail-grid article:hover{border-color:#ffcc3255;box-shadow:0 12px 28px #0002}
+.motion-paused .workshop-trail{display:none}.motion-paused .liquid-art{translate:none}
+@media(prefers-reduced-motion:reduce),(hover:none){.workshop-trail{display:none}.liquid-art{translate:none}}

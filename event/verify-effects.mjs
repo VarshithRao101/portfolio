@@ -1,0 +1,31 @@
+import { chromium } from '@playwright/test';
+import assert from 'node:assert/strict';
+const browser = await chromium.launch({ channel: 'msedge', headless: true });
+const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+try {
+  await page.goto('http://localhost:4173/event/', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.liquid-art canvas');
+  const first = await page.locator('.liquid-art canvas').screenshot();
+  await page.waitForTimeout(350);
+  const second = await page.locator('.liquid-art canvas').screenshot();
+  assert(!first.equals(second), 'Liquid animation should change frames');
+  assert.equal(await page.locator('.workshop-particles').count(), 1);
+  await page.locator('.motion-toggle').click();
+  const a = await page.locator('.workshop-particles').evaluate(el => el.toDataURL());
+  await page.waitForTimeout(150);
+  const b = await page.locator('.workshop-particles').evaluate(el => el.toDataURL());
+  assert.equal(a, b, 'Background should freeze when motion is paused');
+  await page.locator('#tracks').scrollIntoViewIfNeeded();
+  assert.equal(await page.locator('.workshop-particles').evaluate(el => getComputedStyle(el).position), 'fixed');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(200);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Mobile should not overflow');
+  await page.screenshot({ path: 'effects-mobile.png' });
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.screenshot({ path: 'effects-desktop.png' });
+  assert.deepEqual(errors, [], 'No browser runtime errors');
+  console.log('PASS: animated liquid, background canvas, motion pause, fixed background, mobile overflow, runtime errors.');
+} finally { await browser.close(); }

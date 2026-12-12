@@ -1,0 +1,32 @@
+body{isolation:isolate;background:#171918}
+.workshop-particles{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hero{background:radial-gradient(ellipse at 65% 45%,#ffcf3212,transparent 65%)}
+.agenda{background:linear-gradient(110deg,#14171480,#24271b25)}
+.register{background:radial-gradient(ellipse at 0 0,#ffcc3220,transparent 60%)}
+.liquid-art{transform:none!important;will-change:auto;pointer-events:auto;background:transparent;overflow:hidden;mask-image:radial-gradient(ellipse at center,#000 48%,transparent 74%)}
+.liquid-art:before{display:none}
+.liquid-art>div{position:absolute!important;inset:0}
+.liquid-art canvas{display:block;max-width:100%}
+.hero-copy{position:relative;z-index:2;pointer-events:none}
+.hero-copy a{pointer-events:auto}
+@media(max-width:620px){.liquid-art{height:360px;mask-image:radial-gradient(ellipse,#000 48%,transparent 76%)}}
+
+/* Quiet editorial typography and restrained surfaces, workshop only. */
+:root{--display:'Lucida Bright','Palatino Linotype','Book Antiqua',Georgia,serif}
+body{font-family:'Lucida Bright','Palatino Linotype','Book Antiqua',Georgia,serif;line-height:1.65}
+h1,h2,h3{font-weight:400;letter-spacing:-.045em;line-height:1.06}
+h1{font-size:clamp(64px,7.5vw,116px);line-height:1.02}
+h2{font-size:clamp(38px,4.4vw,66px)}
+.hero-copy h1{max-width:8.5em}
+.lede{font-size:clamp(16px,1.4vw,20px);line-height:1.65}
+.brand,nav,.button,.track-link,.text-link,.nav-cta,input,select,button,.field label,.faq summary{font-family:Manrope,Arial,sans-serif}
+.track-art,.day>span:before,.register:before{display:none}
+.track h3{margin-top:24px}
+.track,.track.school,.track.college,.fees article:first-child,.fees article:last-child,.agenda .day,.faq details,form{border:1px solid #ffffff20;border-radius:14px;box-shadow:none;background:#20231fec}
+.track:hover,.fees article:first-child:hover,.fees article:last-child:hover,.agenda .day:hover{box-shadow:none;border-color:#ffcc3250;border-radius:14px;translate:none}
+.hero .button,.school .track-link,.college .track-link,.submit,footer a[href="#top"],header .nav-cta{box-shadow:none;border-radius:8px}
+.hero .button:active,.college .track-link:active,.submit:active:enabled{translate:0 1px;box-shadow:none}
+.school .track-link:hover,.submit:hover:enabled{box-shadow:none;translate:none}
+header .nav{box-shadow:none;border-radius:16px}
+@media(max-width:620px){h1{font-size:clamp(58px,15vw,76px)}.hero-copy h1{letter-spacing:-.06em}.track h3{margin-top:20px}}
+@media(max-width:767px),(pointer:coarse){header .nav,.track.school{backdrop-filter:none}.track,.track.college,.fees article{transform:none!important;will-change:auto}.track,.fees article,form{box-shadow:none!important}}

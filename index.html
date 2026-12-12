@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="css/mosaic.css?v=p1" />
   <link rel="stylesheet" href="css/header.css?v=p1" />
   <script>document.documentElement.classList.add('js')</script>
-</head>
+<link rel="stylesheet" href="hero/sphere-hero.css"></head>
 <body class="is-loading">
 
   <div class="loader" id="loader">
@@ -82,16 +82,22 @@
 
   <main id="top">
     <!-- HERO -->
-    <section class="hero" id="hero">
-      <canvas id="hive-canvas"></canvas>
-      <div class="hero-content wrap">
-        <h1 class="hero-title" id="hero-title"><span class="word">TRNT</span> <span class="word honey">BEE</span></h1>
-        <div class="hero-bottom">
-          <p class="hero-tag" data-hero>A student-run studio. We do research, build software, make merch, and run BEE SOCIETY.</p>
-          <a href="#technologies" class="hero-scroll" data-hero aria-label="Scroll to research"><i class="fa-solid fa-arrow-down"></i></a>
-        </div>
-      </div>
-    </section>
+<section class="sphere-hero" id="hero" data-speed="0.16" aria-label="TRNT BEE studio">
+  <div class="sh-outline" aria-hidden="true">TRNT BEE</div><canvas class="sh-canvas" aria-hidden="true"></canvas>
+  <div class="sh-content">
+    <div class="sh-top">
+      <a class="sh-brand" href="#top"><img src="images/brand/trntbee-logo.webp" width="38" height="38" alt="TRNT BEE logo">TRNT BEE</a>
+      <nav class="sh-pill sh-glass" aria-label="Studio navigation"><a href="#technologies">Research</a><a href="#solutions">Work</a><a href="#society">Society</a><a href="event/">Workshops</a></nav>
+      <div class="sh-access"><button class="sh-motion" aria-label="Pause hero motion" aria-pressed="false">Ⅱ</button><a class="sh-button" href="#contact">Let’s talk <b>↗</b></a></div>
+    </div>
+    <div class="sh-copy"><p class="sh-label"><span>(01)</span> A student-run studio</p><h1 id="hero-title">Ideas, built<br><em>layer by layer.</em></h1><div class="sh-figures"><div><strong data-count="4">4</strong><span class="sh-label">Divisions</span></div><div><strong data-count="12" data-suffix="+">12+</strong><span class="sh-label">Products built</span></div><div><strong data-count="2">2</strong><span class="sh-label">Workshop tracks</span></div></div></div>
+    <div class="sh-sphere-slot" aria-hidden="true"></div>
+    <div class="sh-side"><nav class="sh-sections" aria-label="Explore TRNT BEE"><a href="#technologies">Research <small>01</small></a><a href="#solutions">Products <small>02</small></a><a href="store/index.html">Merch <small>03</small></a><a href="#society">Society <small>04</small></a></nav></div>
+    <div class="sh-pitch sh-glass"><p>Research, software, merchandise and a community of builders. Four parts of one studio, turning curiosity into things you can use.</p><div><a class="sh-button" href="#solutions">Explore work <b>↗</b></a><a class="sh-button sh-ghost" href="event/">Workshops <b>↗</b></a></div></div>
+    <a class="sh-scroll sh-label" href="#studio">Scroll<span></span></a>
+  </div><div class="sh-cursor-ring" aria-hidden="true"></div><div class="sh-cursor-dot" aria-hidden="true"></div>
+</section>
+
 
     <!-- MOSAIC: studio overview with an endless photo wall -->
     <section class="mosaic" id="studio" aria-label="TRNT BEE studio overview">
@@ -307,5 +313,5 @@
   <script src="js/header.js?v=2"></script>
   <script type="module" src="js/hive3d.js?v=p2"></script>
   <script type="module" src="js/voidfall.js?v=p1"></script>
-</body>
+<script type="module" src="hero/sphere-hero.js"></script></body>
 </html>

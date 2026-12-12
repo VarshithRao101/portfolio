@@ -1,0 +1,6 @@
+.originkit/
+node_modules/
+.env*
+.dev.vars*
+/*.png
+/image-sources.json
