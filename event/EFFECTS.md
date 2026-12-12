@@ -1,5 +1,11 @@
 # Workshop effects
 
+## Current hero: Furry Helix Ribbon
+
+The workshop hero now mounts `components/originkit/ui/furry-helix-ribbon.tsx`, copied byte-for-byte from the user-supplied Originkit export. MCP was unavailable; no replacement was recreated. SHA-256 matches the supplied file: `DC65816B63833A775C7615B27DE18F376151246D272F3C9BCBFFE288BD2F9208`.
+
+The wrapper supplies grey/ivory fur, a yellow core, speed 36, and fur density 45 on mobile / 85 on desktop. Motion pause is wired through speed and hover props. The source's own adaptive quality, reduced-motion handling, WebGL context recovery and offscreen suspension are preserved. The earlier liquid implementation remains as unused source. Desktop/mobile screenshots and effect tests passed; the main-site sphere is unchanged by this replacement.
+
 ## Image and motion refinement
 
 Six generated illustrations now appear in 18 placements, served as lazy-loaded responsive WebP files (see IMAGE-NOTES.md). Pointer link-hover state now stays in the interaction module rather than mutating the body class on every movement. This prevents unrelated observers from restarting particle/shader work. The background observer only restarts for a real pause-state change. The redundant legacy hero tilt loop is bypassed for the liquid hero. New scroll entrances use opacity and translation without animated blur. Physical-device frame rates remain unmeasured.

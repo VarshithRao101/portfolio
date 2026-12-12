@@ -6,11 +6,13 @@ try {
   const page = await context.newPage();
   await page.addInitScript(() => {
     window.liquidDrawCount = 0;
-    const original = WebGL2RenderingContext.prototype.drawArrays;
-    WebGL2RenderingContext.prototype.drawArrays = function (...args) {
-      if (this.canvas.closest('.liquid-art')) window.liquidDrawCount++;
-      return original.apply(this, args);
-    };
+    for (const name of ['drawArrays','drawElements']) {
+      const original = WebGL2RenderingContext.prototype[name];
+      WebGL2RenderingContext.prototype[name] = function (...args) {
+        if (this.canvas.closest('.liquid-art')) window.liquidDrawCount++;
+        return original.apply(this, args);
+      };
+    }
   });
   for (const file of ['index.html','school.html','college.html','programme.html','visit.html']) {
     await page.goto(`http://localhost:4173/event/${file}`, { waitUntil: 'networkidle' });
@@ -23,7 +25,8 @@ try {
   await page.goto('http://localhost:4173/event/', { waitUntil: 'networkidle' });
   await page.locator('.liquid-art').scrollIntoViewIfNeeded();
   await page.waitForTimeout(250);
-  assert(await page.locator('.liquid-art canvas').evaluate(el => el.width / el.clientWidth <= 1.26), 'Liquid mobile DPR cap');
+  assert(await page.evaluate(() => window.liquidDrawCount > 0), 'Helix must actually render');
+  assert(await page.locator('.liquid-art canvas').evaluate(el => el.width * el.height <= 2405000), 'Helix adaptive pixel budget');
   await page.locator('#register').scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
   const before = await page.evaluate(() => window.liquidDrawCount);
@@ -32,5 +35,5 @@ try {
   await page.goto('http://localhost:4173/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.trntbeeSphereHero);
   assert(await page.locator('.sh-canvas').evaluate(el => el.width / el.clientWidth <= 1.26), 'Main mobile DPR cap');
-  console.log('PASS: 30 event phone/tablet layout checks, both mobile DPR caps, zero offscreen liquid draws.');
+  console.log('PASS: 30 event phone/tablet layouts, helix render/pixel budget, main DPR cap, zero offscreen hero draws.');
 } finally { await browser.close(); }
