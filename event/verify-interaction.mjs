@@ -10,7 +10,7 @@ try{
  assert.equal(await page.locator('.workshop-trail').evaluate(el=>getComputedStyle(el).display),'none');
  await page.locator('.motion-toggle').click();
  await page.evaluate(()=>scrollTo(0,400));await page.waitForTimeout(100);
- assert.notEqual(await page.locator('.hero').evaluate(el=>el.style.getPropertyValue('--scroll-shift')),'0px');
+ assert(await page.locator('.flight-stage').evaluate(el=>parseFloat(el.style.getPropertyValue('--scroll-shift'))<0));
  for (const file of ['index.html','school.html','college.html','programme.html','visit.html']) {
   await page.goto(`http://localhost:4173/event/${file}`,{waitUntil:'networkidle'});
   await page.mouse.move(200,250);await page.mouse.move(700,400,{steps:5});await page.waitForTimeout(150);

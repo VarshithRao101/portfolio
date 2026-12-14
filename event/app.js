@@ -104,45 +104,56 @@ window.addEventListener('pageshow', () => {
 syncTrack();
 submit.disabled = false;
 
-const art = document.querySelector('.art');
-const hero = document.querySelector('.hero');
 const header = document.querySelector('header');
 const nav = header.querySelector('.nav');
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const motionToggle = document.querySelector('.motion-toggle');
 let motionPaused = motionPreference.matches;
-let frame = 0;
-let targetX = 0, targetY = 0, currentX = 0, currentY = 0;
-function animateTilt() {
-  if (art.classList.contains('liquid-art')) { frame = 0; return; }
-  currentX += (targetX - currentX) * .035;
-  currentY += (targetY - currentY) * .035;
-  art.style.setProperty('--tilt-x', `${currentY}deg`);
-  art.style.setProperty('--tilt-y', `${currentX}deg`);
-  if (!motionPaused && !document.hidden && (Math.abs(targetX-currentX)>.01 || Math.abs(targetY-currentY)>.01)) frame=requestAnimationFrame(animateTilt);
-  else frame=0;
-}
 function syncMotion() {
   document.body.classList.toggle('motion-paused', motionPaused);
   motionToggle.setAttribute('aria-pressed', String(motionPaused));
   motionToggle.setAttribute('aria-label', motionPaused?'Enable decorative motion':'Pause decorative motion');
   motionToggle.firstElementChild.textContent=motionPaused?'▶':'Ⅱ';
-  cancelAnimationFrame(frame); frame=0;
-  targetX=targetY=currentX=currentY=0;
-  art.style.setProperty('--tilt-x','0deg'); art.style.setProperty('--tilt-y','0deg');
+
 }
 motionToggle.addEventListener('click',()=>{motionPaused=!motionPaused;syncMotion();});
 motionPreference.addEventListener('change',()=>{motionPaused=motionPreference.matches;syncMotion();});
 syncMotion();
-hero.addEventListener('pointermove',event=>{
-  if (art.classList.contains('liquid-art')) return;
-  if(motionPaused || event.pointerType!=='mouse')return;
-  const r=hero.getBoundingClientRect(),x=(event.clientX-r.left)/r.width,y=(event.clientY-r.top)/r.height;
-  targetX=(x-.5)*12;targetY=(.5-y)*8;
-  hero.style.setProperty('--hero-x',`${x*100}%`);hero.style.setProperty('--hero-y',`${y*100}%`);
-  if(!frame)frame=requestAnimationFrame(animateTilt);
-});
-hero.addEventListener('pointerleave',()=>{targetX=targetY=0;if(!motionPaused&&!frame)frame=requestAnimationFrame(animateTilt);});
+// The opening camera move is optional. Never hold up a deep link or native scrolling.
+const opening = document.querySelector('.hero');
+if (!motionPaused && !location.hash && scrollY < 4 &&
+    !document.referrer.startsWith(new URL('.', location.href).href)) {
+  opening.classList.add('opening');
+  function settle(event) {
+    // If the visitor scrolls during the camera move, coast from its current
+    // pose. Let keyboard focus, pause and reduced motion settle immediately.
+    const stage = opening.querySelector('.flight-stage');
+    const coast = event?.type === 'scroll' && !motionPaused && stage.animate;
+    const pose = coast && getComputedStyle(stage).transform;
+    opening.classList.remove('opening');
+    if (pose && pose !== 'none') {
+      const glide = stage.animate([{transform:pose},{transform:'none'}],{
+        duration:520, easing:'cubic-bezier(.2,.75,.18,1)'
+      });
+      const finish = () => glide.finish();
+      motionToggle.addEventListener('click',finish,{once:true});
+      motionPreference.addEventListener('change',finish,{once:true});
+      glide.onfinish=()=>{
+        motionToggle.removeEventListener('click',finish);
+        motionPreference.removeEventListener('change',finish);
+      };
+    }
+    window.removeEventListener('scroll', settle);
+    opening.removeEventListener('focusin', settle);
+    motionToggle.removeEventListener('click', settle);
+    motionPreference.removeEventListener('change', settle);
+  }
+  window.addEventListener('scroll', settle, { passive: true });
+  opening.addEventListener('focusin', settle);
+  motionToggle.addEventListener('click', settle);
+  motionPreference.addEventListener('change', settle);
+  setTimeout(settle, 3900);
+}
 nav.addEventListener('pointermove',event=>{if(motionPaused || event.pointerType!=='mouse')return;const r=nav.getBoundingClientRect();nav.style.setProperty('--pointer-x',`${event.clientX-r.left}px`);nav.style.setProperty('--pointer-y',`${event.clientY-r.top}px`);});
 function syncHeader(){header.classList.toggle('is-scrolled',window.scrollY>24);}
 window.addEventListener('scroll',syncHeader,{passive:true});syncHeader();
@@ -166,12 +177,6 @@ function updatePageProgress(){
 window.addEventListener('scroll',()=>{if(!progressFrame)progressFrame=requestAnimationFrame(updatePageProgress);},{passive:true});
 window.addEventListener('resize',updatePageProgress);updatePageProgress();
 
-const revealObserver=new IntersectionObserver(entries=>{
-  entries.forEach(entry=>{if(!entry.isIntersecting)return;if(!motionPaused)entry.target.classList.add('entering');revealObserver.unobserve(entry.target);});
-},{threshold:.12});
-document.querySelectorAll('#tracks h2,.track,.agenda h2,.day,.passes,.faq,.register-grid>div,form').forEach((item,index)=>{
-  item.style.setProperty('--reveal-delay',`${index%2*100}ms`);revealObserver.observe(item);
-});
 document.querySelectorAll('.track,.fees article').forEach(card=>{
   card.addEventListener('pointermove',event=>{
     if(motionPaused||event.pointerType!=='mouse')return;
@@ -187,8 +192,8 @@ function updateFormJourney(){
   const percent=required.length?Math.round(complete/required.length*100):0;
   const meter=document.querySelector('.form-progress');
   meter.style.setProperty('--completion',`${percent}%`);meter.setAttribute('aria-valuenow',String(percent));
-  document.querySelector('#form-progress-label').textContent=track.value?`${track.value==='school'?'AI Explorers':'Agent Builders'} · ${complete} of ${required.length} required fields completed`:'Choose your track to begin';
-  document.querySelector('#pass-preview').textContent=`Proposed pass ${fields.namedItem('lunch').value==='Yes'?'₹300 + ₹150 lunch interest':'₹300'} · No payment collected`;
+  document.querySelector('#form-progress-label').textContent=track.value?`${complete} of ${required.length} required fields`:'Choose your track';
+  document.querySelector('#pass-preview').textContent=`Proposed pass ${fields.namedItem('lunch').value==='Yes'?'₹300 + ₹150 lunch interest':'₹300'}`;
 }
 form.addEventListener('input',updateFormJourney);form.addEventListener('change',updateFormJourney);
 document.querySelectorAll('[data-track]').forEach(link=>link.addEventListener('click',updateFormJourney));

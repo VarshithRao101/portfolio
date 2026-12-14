@@ -1,6 +1,6 @@
 /* Home page: loader, hero intro, content rendering and scroll choreography. */
 (function () {
-  const { reduce, fine, esc, reveals } = window.TBX;
+  const { reduce, esc, reveals } = window.TBX;
   const D = window.TB;
   const hasGsap = !!window.gsap;
   const $ = s => document.querySelector(s);
@@ -74,40 +74,60 @@
     </article>`;
   }).join('');
 
-  $('#catalogue').innerHTML = D.solutions.filter(p => !p.featured).map(p => {
-    const tag = p.url ? 'a' : 'div';
-    const href = p.url ? `href="${esc(p.url)}" target="_blank" rel="noopener"` : '';
-    return `<li class="cat-row" data-status="${p.status === 'live' ? 'live' : 'dev'}" data-reveal>
-      <${tag} class="cat-link" ${href} data-img="${esc(p.image)}">
-        <img class="cat-thumb" src="${esc(p.image)}" alt="" loading="lazy">
-        <span class="cat-name">${esc(p.title)}</span>
-        <span class="cat-desc">${esc(p.desc)}</span>
-        <span class="cat-kind">${esc(p.kicker)}</span>
-        <span class="cat-status ${p.status === 'live' ? 'live' : ''}">${p.url ? 'Visit <i class="fa-solid fa-arrow-up-right-from-square"></i>' : statusText(p.status)}</span>
-      </${tag}></li>`;
-  }).join('') + `<li class="cat-row more" data-status="dev"><div class="cat-link"><span class="cat-name">More on the way</span><span class="cat-desc">We're always building something.</span></div></li>`;
-
+  const projects = D.solutions.filter(p => !p.featured);
+  const stories = {
+    beeprepare: 'A teacher needs a fresh paper for the next class. BeePrepare generates an exam paper for the teacher to review.',
+    '5indshow': 'You know what you want to watch. Which service has it? Start with the title and look up where the movie or series is available.',
+    trekvana: 'A trip starts with a rough itinerary. TrekVana brings planning and tour bookings together so the route and activities can take shape side by side.',
+    hivemind: 'Ask one question and see how different models respond. Compare the answers and spot details worth checking before you use them.',
+    rephrasebee: 'Start with an awkward sentence or bring a longer document. Try another way to say it, then compare the wording with your original.',
+    beefile: 'Imagine finishing a PDF on a train with patchy reception. BeeFile focuses on keeping document tools available offline.',
+    letscook: 'A recipe serves four and you are cooking for two. LetsCook scales the portions so you can follow the recipe without doing the arithmetic at each step.',
+    unigames: 'A short break is enough time for a browser game. UniPlay brings more than fifty small games into one collection.',
+    onepunch: 'What makes a runner feel good on a phone? OnePunch Fall explores that question through a mobile game built in Unity.'
+  };
+  const story = $('#project-story');
+  $('#catalogue').innerHTML = projects.map((p,i) => `
+    <li class="cat-row" data-status="${p.status === 'live' ? 'live' : 'dev'}">
+      <button class="project-cover" data-project="${i}" aria-haspopup="dialog">
+        <span class="project-image"><img src="${esc(p.image)}" alt="" loading="lazy" decoding="async"><span>View story ↗</span></span>
+        <small>0${i+1} / ${esc(p.kicker)}</small>
+        <strong>${esc(p.title)}</strong>
+      </button>
+      ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Visit ↗</a>` : '<small>Building</small>'}
+    </li>`).join('');
+  $('#catalogue').addEventListener('click', e => {
+    const cover = e.target.closest('[data-project]');
+    if (!cover) return;
+    const p = projects[cover.dataset.project];
+    story.querySelector('.story-plates input').checked = false;
+    const photo = story.querySelector('img');
+    photo.src = p.image;
+    photo.alt = p.title + ' product preview';
+    story.querySelector('.story-plates').style.setProperty('--preview', 'url("' + p.image + '")');
+    story.querySelector('small').textContent = p.kicker + ' / ' + statusText(p.status);
+    $('#story-title').textContent = p.title;
+    story.querySelector('p').textContent = stories[p.id] || p.desc;
+    const link = story.querySelector('a');
+    link.hidden = !p.url;
+    if (p.url) link.href = p.url;
+    else link.removeAttribute('href');
+    story.showModal();
+    story.scrollTop = 0;
+  });
+  story.addEventListener('click', e => {
+    if (e.target === story) story.close();
+  });
   $('#filters').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('is-on', x === b));
+    document.querySelectorAll('#filters button').forEach(x => {
+      x.classList.toggle('is-on', x === b);
+      x.setAttribute('aria-pressed', String(x === b));
+    });
     const f = b.dataset.f;
     document.querySelectorAll('.cat-row').forEach(c => c.classList.toggle('is-hidden', f !== 'all' && c.dataset.status !== f));
     window.ScrollTrigger && ScrollTrigger.refresh();
   });
-
-  // floating preview image that follows the cursor over the catalogue
-  const peek = $('#peek');
-  if (fine && hasGsap && peek) {
-    const img = peek.querySelector('img');
-    const px = gsap.quickTo(peek, 'x', { duration: .5, ease: 'power3' }), py = gsap.quickTo(peek, 'y', { duration: .5, ease: 'power3' });
-    const cat = $('#catalogue');
-    cat.addEventListener('pointermove', e => { px(e.clientX); py(e.clientY); });
-    cat.addEventListener('pointerover', e => {
-      const l = e.target.closest('.cat-link[data-img]');
-      if (l) { img.src = l.dataset.img; peek.classList.add('on'); }
-    });
-    cat.addEventListener('pointerleave', () => peek.classList.remove('on'));
-  }
 
   /* ---------- Merch ---------- */
   const SP = (window.STORE && window.STORE.products) || [];

@@ -14,11 +14,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&family=Inter:wght@400..700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <link rel="stylesheet" href="css/main.css?v=p1" />
+  <link rel="stylesheet" href="css/main.css?v=p2" />
   <link rel="stylesheet" href="css/trip.css?v=6" />
-  <link rel="stylesheet" href="css/showcase.css?v=p1" />
+  <link rel="stylesheet" href="css/showcase.css?v=p2" />
   <link rel="stylesheet" href="css/mosaic.css?v=p1" />
   <link rel="stylesheet" href="css/header.css?v=p1" />
+  <link rel="stylesheet" href="css/exhibits.css" />
   <script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="hero/sphere-hero.css"></head>
 <body class="is-loading">
@@ -32,7 +33,14 @@
   <canvas id="water-ink-canvas"></canvas>
   <div class="fx-ring" id="fx-ring" aria-hidden="true"><span id="fx-label"></span></div>
   <div class="fx-dot" id="fx-dot" aria-hidden="true"></div>
-  <div class="peek" id="peek"><img alt="" /></div>
+  <dialog id="project-story" aria-labelledby="story-title" data-lenis-prevent>
+    <form method="dialog"><button aria-label="Close project" autofocus>×</button></form>
+    <figure class="story-plates">
+      <img alt="">
+      <label><input type="checkbox"> Separate layers</label>
+    </figure>
+    <div><small></small><h3 id="story-title"></h3><p></p><a target="_blank" rel="noopener">Visit project ↗</a></div>
+  </dialog>
 
   <!-- DESKTOP HEADER -->
   <header class="site-hdr" id="site-hdr">
@@ -198,14 +206,24 @@
         <div class="featured" id="featured"></div>
 
         <div class="cat-head">
-          <h3>Everything else</h3>
-          <div class="filters" id="filters">
-            <button class="is-on" data-f="all">All</button>
-            <button data-f="live">Live</button>
-            <button data-f="dev">Building</button>
+          <h3>Project gallery</h3>
+          <div class="gallery-tools">
+            <div class="filters" id="filters" role="group" aria-label="Filter projects">
+              <button class="is-on" data-f="all" aria-pressed="true">All</button>
+              <button data-f="live" aria-pressed="false">Live</button>
+              <button data-f="dev" aria-pressed="false">Building</button>
+            </div>
+            <button id="orbit-switch" aria-pressed="false" aria-controls="catalogue">◎ Orbit view</button>
           </div>
         </div>
-        <ul class="catalogue" id="catalogue"></ul>
+        <div id="exhibition">
+          <ul class="catalogue" id="catalogue"></ul>
+          <div class="orbit-controls" hidden>
+            <button aria-label="Previous gallery project" data-step="-1">←</button>
+            <div><span aria-live="polite"></span><small>Drag or use the arrow keys</small></div>
+            <button aria-label="Next gallery project" data-step="1">→</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -255,6 +273,22 @@
       </div>
     </section>
 
+    <section class="wrap studio-log" aria-labelledby="log-title" id="journey">
+      <div>
+        <span class="sec-label">Studio journal</span>
+        <h2 id="log-title">Our journey.</h2>
+        <div class="log-choices" role="group" aria-label="Studio milestones">
+          <button aria-pressed="true">First year <span>Starting out</span></button>
+          <button aria-pressed="false">2026 <span>Four campuses</span></button>
+          <button aria-pressed="false">Up next <span>The workshop</span></button>
+        </div>
+      </div>
+      <figure>
+        <img loading="lazy" src="images/founder.webp" alt="Varshith, founder of TRNT BEE">
+        <figcaption aria-live="polite"><p>TRNT BEE began in our first year of college. We wanted a place to turn ideas from class into working projects.</p><a href="#society">Meet the community ↗</a></figcaption>
+      </figure>
+    </section>
+
     <!-- CONTACT -->
     <section class="section contact" id="contact">
       <div class="wrap contact-grid">
@@ -288,6 +322,7 @@
           <a href="#society">Society</a><a href="store/index.html">Store</a>
         </nav>
       </div>
+      <div class="footer-play"><button id="throw-type">Scatter letters ↗</button><button id="studio-wire" aria-pressed="false">Wireframe <kbd>Shift + D</kbd></button></div>
       <div class="footer-word" id="footer-word" aria-hidden="true">TRNT BEE</div>
       <div class="footer-bottom"><span>© <span data-year></span> TRNT BEE</span><a href="#top">Back to top ↑</a></div>
     </div>
@@ -307,7 +342,8 @@
   <script src="js/common.js?v=p1"></script>
   <script src="js/rnd.js?v=p1"></script>
   <script src="js/rnd-trip.js?v=6"></script>
-  <script src="js/home.js?v=11"></script>
+  <script src="js/home.js?v=13"></script>
+  <script src="js/exhibits.js"></script>
   <script src="js/mosaic.js?v=4"></script>
   <script src="js/water-ink.js?v=8"></script>
   <script src="js/header.js?v=2"></script>

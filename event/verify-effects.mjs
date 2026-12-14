@@ -6,11 +6,12 @@ const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 try {
   await page.goto('http://localhost:4173/event/', { waitUntil: 'networkidle' });
-  await page.waitForSelector('.liquid-art canvas');
-  const first = await page.locator('.liquid-art canvas').screenshot();
-  await page.waitForTimeout(350);
-  const second = await page.locator('.liquid-art canvas').screenshot();
-  assert(!first.equals(second), 'Liquid animation should change frames');
+  const bee=page.locator('.hero .sculpture canvas');
+  await bee.waitFor();
+  const first=await bee.screenshot();
+  await page.waitForTimeout(400);
+  const second=await bee.screenshot();
+  assert(!first.equals(second), 'The 3D bee should animate');
   assert.equal(await page.locator('.workshop-particles').count(), 1);
   await page.locator('.motion-toggle').click();
   const a = await page.locator('.workshop-particles').evaluate(el => el.toDataURL());
@@ -27,5 +28,5 @@ try {
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.screenshot({ path: 'effects-desktop.png' });
   assert.deepEqual(errors, [], 'No browser runtime errors');
-  console.log('PASS: animated liquid, background canvas, motion pause, fixed background, mobile overflow, runtime errors.');
+  console.log('PASS: animated mechanical bee, background canvas, motion pause, fixed background, mobile overflow, runtime errors.');
 } finally { await browser.close(); }

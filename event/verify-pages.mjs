@@ -28,6 +28,7 @@ try {
   for (const track of ['school', 'college']) {
     await page.goto(`http://localhost:4173/event/${track}.html`);
     await page.locator(`a[href="index.html?track=${track}#register"]`).click();
+    await page.waitForURL('**/index.html?track='+track+'#register',{waitUntil:'load'});
     assert.equal(await page.locator('#track').inputValue(), track);
     assert(await page.locator(track === 'school' ? '#grade' : '#year').isVisible());
     assert(await page.locator(track === 'school' ? '#year' : '#grade').isDisabled());

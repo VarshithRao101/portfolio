@@ -1,0 +1,252 @@
+/* Engraved foil and registration flow. */
+#passport .passport-card {
+  isolation: isolate;
+  background: linear-gradient(
+    115deg,
+    #e3ac24,
+    #ffe18c 36%,
+    #ffe5ac 45%,
+    #fac641 74%,
+    #f8d775
+  );
+  border: 1px solid #ffe9a1;
+  box-shadow: 0 30px 64px -32px #000;
+  transform: perspective(950px) rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
+  transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+#passport .passport-art {
+  height: 155px;
+  border-block: 1px solid #30250050;
+  position: relative;
+}
+.passport-art svg {
+  height: 100%;
+  width: 100%;
+  transition: transform 0.7s;
+}
+.passport-art:before,
+.passport-art:after {
+  position: absolute;
+  content: "✳";
+  font-size: 22px;
+  left: 4%;
+}
+.passport-art:after {
+  left: auto;
+  right: 4%;
+}
+.passport-card[data-track="college"] svg {
+  transform: scaleX(1.6) scaleY(0.85);
+}
+.lab-foil {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(118deg, transparent 0 3px, #fff2 3px 4px),
+    linear-gradient(
+      108deg,
+      transparent 20%,
+      #ffa1cb66 36%,
+      #fffeadbd 42%,
+      #a1fffd80 48%,
+      #fff6 51%,
+      transparent 65%
+    );
+  background-size:
+    100%,
+    260% 100%;
+  background-position:
+    center,
+    var(--glint, 15%) center;
+  transition: background-position 0.45s ease-out;
+}
+.lab-certificate {
+  margin: 22px auto;
+  max-width: 430px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(16px, 3vw, 30px);
+  background: linear-gradient(120deg, #f9edd0, #fff8df);
+  color: #26261e;
+  outline: 1px solid #53451e70;
+  outline-offset: -7px;
+  box-shadow: 0 14px 16px -12px #0006;
+}
+.lab-certificate strong {
+  display: block;
+  font:
+    normal clamp(20px, 3vw, 32px)/1.12 Georgia,
+    serif;
+  margin: 16px 0;
+}
+.lab-certificate small,
+.lab-review small {
+  font: 10px var(--mono);
+}
+.lab-certificate svg {
+  width: 39%;
+  color: #91660b;
+}
+#rewards a {
+  color: #ffdc70;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.lab-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lab-nav button {
+  border-radius: 50px;
+  padding: 10px 16px;
+  min-height: 44px;
+  color: #fff7e0;
+  background: transparent;
+  border: 1px solid #ffffff36;
+  cursor: pointer;
+  font:
+    600 14px/1.4 Manrope,
+    Arial,
+    sans-serif;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+#lab-next {
+  color: #191b15;
+  background: #ffce38;
+  border-color: #ffce38;
+}
+.lab-nav button:hover {
+  border-color: #ffce38;
+}
+#registration-form .lab-away,
+#registration-form [hidden] {
+  display: none !important;
+}
+.lab-step,
+.lab-nav,
+.lab-review {
+  grid-column: 1/-1;
+}
+.lab-step {
+  margin: 0;
+  font:
+    normal 23px/1.4 Georgia,
+    serif;
+  letter-spacing: -0.015em;
+  scroll-margin-top: 116px;
+}
+.lab-step:focus {
+  outline: none;
+}
+.lab-nav {
+  justify-content: space-between;
+}
+#lab-next {
+  margin-left: auto;
+}
+.lab-review {
+  display: grid;
+  gap: 4px;
+  padding: 15px 18px;
+  border-left: 3px solid #ffce38;
+  background: #ffce3809;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.lab-review small {
+  color: #ffda67;
+}
+.lab-review strong {
+  font:
+    normal 22px/1.2 Georgia,
+    serif;
+}
+.lab-review span {
+  color: #e3decc;
+  font-size: 13px;
+}
+.lab-review span:empty {
+  display: none;
+}
+#registration-form .form-status.ready {
+  position: relative;
+  padding: 18px;
+  background: #171a16;
+  border: 1px solid #ffcc3238;
+  border-radius: 12px;
+}
+.form-status.ready a {
+  display: block;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  padding-block: 10px;
+}
+.lab-burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+.lab-burst i {
+  position: absolute;
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: #ffcf30;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  animation: lab-spark 900ms ease-out both;
+}
+.lab-burst i:nth-child(even) {
+  background: #fff2b6;
+  animation-delay: 100ms;
+}
+@keyframes lab-spark {
+  from {
+    transform: rotate(var(--angle)) translateX(22px);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(112px);
+  }
+}
+
+@media (max-width: 500px) {
+  .lab-nav button {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+  #registration-form .form-head {
+    flex-wrap: wrap;
+  }
+  #registration-form {
+    min-width: 0;
+  }
+}
+body.motion-paused #passport .passport-card {
+  transform: none;
+}
+body.motion-paused
+  :is(.lab-foil, .passport-card, .lab-burst i, .passport-art svg) {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #passport .passport-card {
+    transform: none;
+  }
+  #passport .passport-card,
+  .lab-foil,
+  .passport-art svg,
+  .lab-burst i {
+    animation: none;
+    transition: none;
+  }
+}

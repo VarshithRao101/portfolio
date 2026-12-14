@@ -13,3 +13,6 @@ sync();
 document.querySelectorAll('.mobile-nav a').forEach(link => link.addEventListener('click', () => {
   document.querySelector('.mobile-nav').open = false;
 }));
+
+function tintHeader(){document.querySelector('#top').classList.toggle('is-scrolled',window.scrollY>24)}
+window.addEventListener('scroll',tintHeader,{passive:true});tintHeader();

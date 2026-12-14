@@ -1,0 +1,1151 @@
+/* Compact exhibition layout. Large type is reserved for the opening shot. */
+:root {
+  --measure: 1080px;
+  --pad: clamp(48px, 5.9vw, 84px);
+}
+body {
+  font-size: 15px;
+  line-height: 1.58;
+}
+main .shell:not(.hero-inner, .hero-strip .shell),
+footer.shell {
+  max-width: var(--measure);
+}
+#main .section,
+#main .experience-section,
+#main #explore {
+  padding-block: var(--pad);
+}
+#main section[id],
+#main #journey {
+  scroll-margin-top: 84px;
+}
+#main h2:not(#cursor-type-title) {
+  font-size: clamp(36px, 4vw, 59px);
+  letter-spacing: -0.06em;
+  margin: 0;
+}
+#main h2 em {
+  letter-spacing: -0.055em;
+}
+#main h3 {
+  font-size: clamp(24px, 2.4vw, 35px);
+  letter-spacing: -0.04em;
+}
+header#top .brand-logo {
+  width: 37px;
+  height: 37px;
+  border-radius: 11px;
+}
+header#top .brand {
+  font-size: 17px;
+}
+header#top .nav {
+  min-height: 60px;
+}
+header#top .nav > nav {
+  background: transparent;
+  border-color: transparent;
+}
+header#top .nav > nav a {
+  font-size: 12px;
+  color: #e0ddd4;
+}
+header#top .nav-cta {
+  min-height: 42px;
+}
+#top:not(.is-scrolled) .nav {
+  border: none;
+}
+header#top.is-scrolled .nav {
+  background: #11110ff5;
+  padding-block: 5px;
+}
+body header#top {
+  padding: 9px 0;
+}
+.hero .hero-inner {
+  min-height: clamp(535px, calc(100svh - 172px), 880px);
+  max-width: 1250px;
+}
+.hero .hero-copy h1 {
+  font-size: clamp(65px, 7.75vw, 116px);
+  line-height: 1.01;
+  margin: 0;
+  letter-spacing: -0.067em;
+}
+.hero .hero-copy .lede {
+  font-size: clamp(16px, 1.32vw, 19px);
+  line-height: 1.54;
+  margin: 24px 0 28px;
+  max-width: 34ch;
+}
+.hero .actions .button,
+.hero .actions .text-link {
+  min-height: 47px;
+  font-size: 13px;
+}
+.hero .actions .button {
+  padding-inline: 21px;
+  gap: 20px;
+}
+.hero .hero-strip {
+  background: transparent;
+  border-color: #ffffff19;
+}
+.hero-strip .shell {
+  max-width: 1250px;
+  padding-block: 22px;
+}
+.hero-strip span {
+  font: 500 13px var(--sans);
+  text-transform: none;
+  color: #e2e0da;
+  letter-spacing: 0;
+  gap: 9px;
+}
+.hero-strip svg {
+  width: 18px;
+  height: 18px;
+}
+.drag-label {
+  font: 500 12px var(--sans);
+  text-transform: none;
+  letter-spacing: 0;
+  color: #d0c9b6;
+}
+.flight-stage {
+  width: min(61%, 85svh);
+  min-width: 50%;
+  right: -2%;
+}
+#tracks .tracks {
+  margin-top: 32px;
+  gap: 24px;
+}
+#main #tracks .track {
+  display: grid;
+  align-items: center;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0 20px;
+  padding: 0 22px 22px;
+  border-radius: 15px;
+  overflow: hidden;
+}
+#main #tracks :is(.track-photo, .label, h3, .track p) {
+  grid-column: 1/-1;
+}
+#main #tracks .track-photo {
+  width: calc(100% + 44px);
+  height: clamp(155px, 15vw, 215px);
+  margin: 0 -22px 22px;
+}
+#tracks .label {
+  font: 500 13px var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+#main #tracks h3 {
+  font-size: clamp(28px, 2.6vw, 40px);
+  line-height: 1.1;
+  margin: 7px 0 10px;
+}
+#tracks .track-link,
+#passport-register,
+.submit {
+  font: 600 13px var(--sans);
+  min-height: 44px;
+  padding: 10px 17px;
+  gap: 12px;
+}
+#tracks .track-link,
+.track-plan {
+  margin: 19px 0 0;
+}
+.track-plan {
+  text-decoration: none;
+}
+#experience .shell {
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: clamp(18px, 3vw, 50px);
+}
+#experience .shell h2 {
+  grid-area: 1 / 1;
+}
+#experience .day {
+  grid-row: 1/3;
+  align-self: start;
+  padding: 0;
+  border: none;
+}
+#experience .day > span {
+  font: 500 12px var(--mono);
+  letter-spacing: 0.06em;
+}
+#experience .day h3 {
+  font-size: clamp(22px, 2.1vw, 31px);
+  margin: 12px 0;
+}
+#experience .agenda-link {
+  grid-area: 2/1;
+  justify-self: start;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 11px 18px;
+}
+#experience .agenda-link:focus-visible {
+  outline-color: #12100b;
+}
+#passport,
+#passes,
+#faq,
+#register .register-grid {
+  gap: clamp(20px, 5.2vw, 82px);
+}
+#passport .passport-card {
+  max-width: 350px;
+  padding: 23px;
+  border-radius: 16px;
+}
+#passport .passport-art {
+  height: 98px;
+  margin: 16px 0;
+}
+#passport .passport-facts {
+  margin-top: 16px;
+}
+#passport .passport-stamps {
+  margin-top: 14px;
+  padding-top: 14px;
+}
+#passport .passport-stamps span {
+  width: 54px;
+  height: 54px;
+}
+#passport .passport-preview-label {
+  margin-top: 15px;
+}
+#passport .passport-card h3 {
+  font-size: 34px;
+}
+#passport label {
+  margin-top: 14px;
+}
+#gallery {
+  max-width: 940px;
+}
+#gallery .film-play {
+  font-size: 13px;
+  gap: 9px;
+  margin: 12px auto 0;
+}
+#gallery .film-play span {
+  height: 32px;
+  width: 32px;
+  font-size: 10px;
+}
+#gallery.interactive .gallery-grid {
+  height: clamp(270px, 26vw, 338px);
+  margin: 10px 0;
+}
+#gallery.interactive .workshop-picture {
+  width: 56%;
+  border-radius: 14px;
+}
+#gallery .workshop-picture figcaption {
+  font-size: 14px;
+  padding: 14px 18px;
+}
+#gallery .gallery-turn button {
+  width: 44px;
+  height: 44px;
+}
+#explore {
+  grid-template-columns: 1fr 1.1fr;
+  gap: 5%;
+}
+.guide-copy {
+  min-height: 310px;
+  border-radius: 16px;
+  padding: 26px;
+}
+#explore .page-directory a {
+  padding: 12px;
+  gap: 2px;
+}
+#explore .page-directory strong {
+  font: 600 clamp(19px, 1.8vw, 26px)/1.2 var(--sans);
+}
+#explore .page-directory span {
+  font: 500 12px var(--sans);
+  text-transform: none;
+  letter-spacing: 0;
+}
+#passes .sculpture {
+  height: 158px;
+}
+#passes .fees article {
+  padding: 22px;
+  border-radius: 14px;
+}
+#passes .fees strong {
+  font-size: clamp(38px, 3.3vw, 51px);
+  margin: 15px 0 12px;
+  padding-bottom: 17px;
+}
+#faq summary {
+  font-size: 16px;
+}
+#faq details {
+  border: none;
+  border-radius: 0;
+  border-top: 1px solid #fff3;
+  padding: 0;
+  background: none;
+}
+#faq details[open] {
+  padding-bottom: 10px;
+}
+#faq {
+  padding-bottom: var(--pad);
+}
+#main .cursor-type {
+  height: clamp(235px, 21vw, 305px);
+  border: none;
+  margin-block: 0;
+  border-radius: 0;
+}
+#main .cursor-type h2 {
+  font-size: clamp(38px, 7vw, 102px);
+  padding: 0 0 50px;
+}
+#main .cursor-type .finale-action {
+  min-height: 43px;
+  padding: 8px 17px;
+  font-size: 13px;
+  bottom: 15%;
+}
+#register .sculpture {
+  height: clamp(220px, 20vw, 295px);
+}
+#registration-form {
+  padding: clamp(18px, 2.3vw, 32px);
+  gap: 15px;
+}
+#registration-form .form-head {
+  border: none;
+  padding: 0;
+}
+#registration-form .lab-step {
+  font-size: 22px;
+}
+#registration-form .form-journey,
+#registration-form .lab-review {
+  padding: 12px;
+}
+#registration-form .field label {
+  font-size: 13px;
+}
+#main .detail-intro {
+  padding: clamp(28px, 4vw, 60px) 0;
+  gap: 26px;
+}
+#main .detail-intro h1 {
+  font-size: clamp(40px, 5vw, 74px);
+}
+#main .detail-intro .sculpture {
+  height: clamp(215px, 25vw, 335px);
+}
+#main .picture-wide {
+  max-width: 860px;
+  margin: 25px auto;
+}
+#main .picture-wide img {
+  max-height: 310px;
+}
+#main .chapter-details > summary h2 {
+  font-size: clamp(24px, 3vw, 42px);
+}
+#main .detail-section:has(.chapter-details) {
+  padding-block: 25px;
+}
+#main .chapter-details .eyebrow {
+  margin: 0 0 4px;
+}
+@media (max-width: 900px) {
+  #experience .shell {
+    grid-template-columns: 1fr 1fr;
+    gap: 23px;
+  }
+  #experience .shell h2 {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+  #experience .day {
+    grid-row: 2/3;
+  }
+  #experience .agenda-link {
+    grid-area: 3 / 1 / 4 / 3;
+  }
+  #main #tracks .track {
+    padding: 0 16px 18px;
+    column-gap: 14px;
+  }
+  #main #tracks .track-photo {
+    margin-inline: -16px;
+    width: calc(100% + 32px);
+  }
+  #passes .fees article {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 800px) {
+  .hero .hero-inner {
+    min-height: 0;
+    padding-block: 28px 0;
+  }
+  .hero .hero-copy h1 {
+    font-size: clamp(54px, 13.6vw, 86px);
+  }
+  .hero .hero-copy .lede {
+    margin: 15px 0 21px;
+  }
+  .hero .actions {
+    gap: 18px;
+  }
+  .flight-stage {
+    width: min(110%, 490px);
+    right: 0;
+    margin-top: 8px;
+  }
+  .drag-label {
+    bottom: 3%;
+    font-size: 11px;
+  }
+  .hero-strip .shell {
+    gap: 12px;
+  }
+  .hero-strip span {
+    font-size: 12px;
+  }
+  #explore {
+    display: block;
+  }
+  #gallery.interactive .workshop-picture {
+    width: 72%;
+  }
+  #gallery.interactive .gallery-grid {
+    height: clamp(224px, 48vw, 330px);
+  }
+  #gallery.interactive .workshop-picture img {
+    aspect-ratio: 2.1;
+  }
+  #gallery .workshop-picture figcaption {
+    padding: 12px;
+    gap: 4px;
+  }
+}
+@media (max-width: 620px) {
+  header#top .brand {
+    font-size: 14px;
+  }
+  header#top .brand-logo {
+    width: 31px;
+    height: 31px;
+  }
+  header#top .nav-cta {
+    min-height: 38px;
+  }
+  #top .nav-cta span {
+    width: 24px;
+    height: 24px;
+  }
+  .hero .actions .button {
+    padding-inline: 15px;
+    gap: 10px;
+  }
+  .hero .actions .button,
+  .hero .actions .text-link {
+    font-size: 12px;
+    min-height: 44px;
+  }
+  .hero-strip .shell {
+    padding-block: 16px;
+    gap: 9px;
+  }
+  .hero-strip span {
+    font-size: clamp(10px, 2.9vw, 12px);
+    gap: 6px;
+  }
+  #main #tracks .track-photo {
+    height: clamp(135px, 40vw, 184px);
+  }
+  #tracks .tracks {
+    margin-top: 24px;
+  }
+  #experience .day {
+    grid-column: 1/-1;
+    grid-row: auto;
+    display: grid;
+    grid-template-columns: 65px 1fr;
+    padding-top: 18px;
+    border-top: 1px solid #0004;
+    gap: 12px;
+  }
+  #experience .day > span {
+    padding-top: 4px;
+  }
+  #experience .day h3 {
+    margin: 0;
+  }
+  #experience .agenda-link {
+    grid-row: 4/5;
+  }
+  #passes .fees article {
+    padding: 15px;
+  }
+  .guide-copy {
+    min-height: 220px;
+  }
+  #main .cursor-type .finale-action {
+    bottom: 18%;
+  }
+  #register .sculpture {
+    height: 160px;
+  }
+  #main .picture-wide img {
+    aspect-ratio: 1.8;
+  }
+  #main .detail-intro .sculpture {
+    height: 195px;
+  }
+  #main .detail-intro .eyebrow {
+    margin: 0 0 14px;
+  }
+}
+
+/* Scroll progress drives both edges of each shot, with no scroll interception.
+   The middle of the viewport is kept still so reading and input stay stable. */
+@keyframes lift-title {
+  from {
+    opacity: 0;
+    translate: 0 36px;
+    clip-path: inset(0 0 90% 0);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    clip-path: inset(-9% -4%);
+  }
+}
+
+@keyframes bee-entrance {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--centre-x), var(--centre-y), 0) scale(0.95)
+      rotate(-5deg);
+  }
+  13% {
+    opacity: 1;
+  }
+  30% {
+    transform: translate3d(var(--centre-x), var(--centre-y), 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes shot {
+  0% {
+    opacity: 0;
+    translate: 0 38px;
+    scale: 0.956;
+  }
+  14%,
+  89% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -31px;
+    scale: 0.965;
+  }
+}
+@keyframes pull-back {
+  from {
+    translate: 0 0;
+    scale: 1;
+    opacity: 1;
+  }
+  to {
+    translate: 0 -44px;
+    scale: 0.9;
+    opacity: 0;
+  }
+}
+@keyframes reveal-photo {
+  0% {
+    clip-path: inset(14% 3% 26% 3% round 20px);
+  }
+  21%,
+  86% {
+    clip-path: inset(0 0 0 0 round 0);
+  }
+  100% {
+    clip-path: inset(8% 3% 18% 3% round 20px);
+  }
+}
+
+.hero .hero-copy :is(h1, .lede, .actions) {
+  animation: none;
+}
+.hero .hero-inner {
+  container-type: inline-size;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero.opening .hero-copy h1 {
+    animation: lift-title 1.24s 1.87s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero.opening .hero-copy .lede {
+    animation: appear 0.96s 2.1s var(--motion-enter) both;
+  }
+  .hero.opening .hero-copy .actions {
+    animation: appear 0.8s 2.26s both;
+  }
+  .hero.opening .hero-copy .actions a {
+    animation: enable-link 2.26s step-end;
+  }
+  @keyframes enable-link {
+    from {
+      pointer-events: none;
+    }
+    to {
+      pointer-events: auto;
+    }
+  }
+  .hero.opening .flight-stage {
+    --centre-x: calc(50% - 52cqw);
+    --centre-y: 0px;
+    animation: bee-entrance 3.52s cubic-bezier(0.45, 0, 0.14, 1) both;
+  }
+  @media (max-width: 800px) {
+    .hero.opening .flight-stage {
+      --centre-x: 0px;
+      --centre-y: max(-42%, -155px);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    body:not(.motion-paused)
+      :is(
+        #tracks > h2,
+        #experience h2,
+        .day,
+        #passport .passport-card,
+        #gallery > h2,
+        .guide-copy,
+        .fees article,
+        #passes h2,
+        #faq h2,
+        .register-grid h2
+      ) {
+      animation: shot linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% exit 100%;
+    }
+    body:not(.motion-paused) :is(.track-photo, .detail-page .picture-wide img) {
+      animation: reveal-photo linear both;
+      animation-timeline: view(block);
+    }
+    body:not(.motion-paused) .hero .hero-copy {
+      animation: pull-back linear both;
+      animation-timeline: view(block);
+      animation-range: exit 5% exit 98%;
+    }
+  }
+}
+@font-face {
+  font-family: Manrope;
+  src: url(assets/type/manrope-latin-wght-normal.woff2) format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Mono";
+  src: url(assets/type/dm-mono-latin-400-normal.woff2) format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Mono";
+  src: url(assets/type/dm-mono-latin-500-normal.woff2) format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+/* Interactive targets keep their screen position on focus and pointer-down. */
+@keyframes dissolve {
+  from,
+  to {
+    opacity: 0.32;
+  }
+  14%,
+  90% {
+    opacity: 1;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    body:not(.motion-paused)
+      :is(
+        .track,
+        .page-directory,
+        .detail-section,
+        .gallery-grid,
+        .cursor-type
+      ):not(:focus-within) {
+      animation: dissolve linear both;
+      animation-timeline: view(block);
+    }
+  }
+}
+.lab-review[hidden] {
+  display: none !important;
+}
+#registration-form .form-journey {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+#registration-form .form-journey span {
+  font-size: 13px;
+}
+#registration-form .lab-step {
+  margin: 0;
+}
+
+/* A single stage travels with the reader. The story uses normal page scrolling. */
+#story {
+  overflow-x: clip;
+  border-bottom: 1px solid #ffffff16;
+  background: radial-gradient(
+    ellipse 42% 55% at 76% 53%,
+    #6a3a0b24,
+    transparent
+  );
+}
+.story-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.91fr) minmax(0, 1fr);
+  gap: 6%;
+  padding-block: clamp(22px, 6svh, 68px);
+}
+.story-stage {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: max(78px, calc(54svh - min(30svh, 260px)));
+  align-self: start;
+  display: grid;
+  place-items: center;
+  height: min(60svh, 520px);
+  isolation: isolate;
+  background: radial-gradient(closest-side, #ffbd0012, transparent);
+}
+.story-stage:before,
+.story-stage:after {
+  content: "";
+  z-index: -1;
+  position: absolute;
+  width: min(76%, 45svh);
+  aspect-ratio: 1;
+  border: 1px solid #ffd78326;
+  border-radius: 50%;
+  rotate: -25deg;
+  transform: rotateX(58deg) scale(1.28);
+}
+.story-stage:after {
+  transform: rotateX(58deg) scale(1.36);
+  opacity: 0.55;
+}
+.story-stage .sculpture {
+  height: 94%;
+}
+.story-index {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+.story-index i {
+  height: 3px;
+  background: #ffe2a042;
+  width: 25px;
+  transform: scaleX(0.67);
+  border-radius: 6px;
+}
+.story-stage[data-chapter="0"] i:first-child,
+.story-stage[data-chapter="1"] i:nth-child(2),
+.story-stage[data-chapter="2"] i:last-child {
+  background: var(--sun);
+  transform: scaleX(1.24);
+}
+.story-moments {
+  grid-area: 1/1;
+}
+.story-moments article {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: clamp(480px, 73svh, 790px);
+  padding: 32px 0;
+}
+.story-shot {
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: clamp(20px, 3.5svh, 36px);
+  aspect-ratio: 2.28;
+}
+.story-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.story-moments p {
+  color: var(--soft);
+  margin: 1em 0 0;
+  font-size: clamp(15px, 1.2vw, 17px);
+  max-width: 42ch;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+@media (max-width: 760px) and (min-height: 581px), (max-width: 519px) {
+  #story .story-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    max-width: 490px;
+    padding-block: 12px;
+  }
+  .story-stage {
+    grid-area: 1/1;
+    z-index: 2;
+    height: 33svh;
+    top: 70px;
+    background: radial-gradient(closest-side, #241c0d, transparent), #0c0c0b;
+    box-shadow:
+      0 -16px 0 #0c0c0b,
+      0 18px 18px -13px #0c0c0b;
+  }
+  .story-stage:before,
+  .story-stage:after {
+    width: min(60%, 26svh);
+  }
+  .story-stage .sculpture {
+    height: 90%;
+  }
+  .story-moments {
+    padding-top: 33svh;
+  }
+  .story-moments article {
+    min-height: max(395px, 56svh);
+    padding: 34px 0;
+  }
+  .story-shot {
+    aspect-ratio: 2.44;
+  }
+  .story-index {
+    bottom: 8px;
+  }
+}
+@media (max-height: 580px) and (max-width: 519px) {
+  .story-stage {
+    height: 23svh;
+    top: 66px;
+  }
+  .story-stage:before,
+  .story-stage:after {
+    width: 18svh;
+  }
+  .story-moments {
+    padding-top: 23svh;
+  }
+  .story-shot {
+    max-height: 104px;
+  }
+  .story-stage .sculpture {
+    height: 81%;
+  }
+  .story-index {
+    bottom: 2px;
+  }
+}
+@media (max-height: 580px) and (min-width: 520px) {
+  .story-stage {
+    top: max(74px, 27svh);
+    height: 58svh;
+  }
+  .story-moments article {
+    min-height: max(348px, 85svh);
+    padding: 24px 0;
+  }
+  .story-moments p {
+    font-size: 14px;
+    line-height: 1.46;
+  }
+  #main #story .story-moments h2 {
+    font-size: clamp(27px, 4.2vw, 36px);
+  }
+  .story-shot {
+    max-height: 122px;
+    margin-bottom: 14px;
+  }
+}
+@keyframes unspool {
+  from {
+    opacity: 0.08;
+    transform: translate3d(0, 56px, 0) rotate(-2deg);
+  }
+  23%,
+  76% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0.06;
+    transform: translate3d(0, -45px, 0) rotate(2deg);
+  }
+}
+@keyframes pan-shot {
+  from {
+    transform: scale(1.22) translate3d(-4%, 2%, 0);
+  }
+  to {
+    transform: scale(1.04) translate3d(1%, 0, 0);
+  }
+}
+@keyframes beat {
+  0% {
+    opacity: 0;
+    translate: 0 32px;
+  }
+  22%,
+  78% {
+    opacity: 1;
+    translate: none;
+  }
+  100% {
+    opacity: 0.12;
+    translate: 0 -27px;
+  }
+}
+@keyframes detail-return {
+  from {
+    scale: 1;
+    rotate: 0deg;
+    opacity: 1;
+  }
+  to {
+    scale: 0.73;
+    rotate: -16deg;
+    opacity: 0;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.motion-paused) .story-index i {
+    transition:
+      transform 0.65s ease,
+      background 0.65s ease;
+  }
+  body:not(.motion-paused) .hero .sculpture:not(.formed, .rendered) img {
+    animation: appear 0.25s 0.48s both;
+  }
+  body:not(.motion-paused)
+    .hero
+    .sculpture:not(.formed):has(canvas)
+    + .drag-label {
+    opacity: 0;
+  }
+  .drag-label {
+    transition: opacity 0.6s;
+  }
+  @supports (animation-timeline: view()) {
+    body:not(.motion-paused) .story-moments article {
+      view-timeline: --moment block;
+    }
+    body:not(.motion-paused) .story-shot {
+      animation: unspool linear both;
+      animation-timeline: --moment;
+    }
+    body:not(.motion-paused) .story-shot img {
+      animation: pan-shot linear both;
+      animation-timeline: --moment;
+    }
+    body:not(.motion-paused) .story-moments :is(h2, p) {
+      animation: beat linear both;
+      animation-timeline: --moment;
+    }
+    body:not(.motion-paused) .story-moments p {
+      animation-range: 5% 100%;
+    }
+    body:not(.motion-paused) .detail-intro .sculpture:not(:focus-visible) {
+      animation: detail-return linear both;
+      animation-timeline: view(block);
+      animation-range: exit 0% exit 97%;
+    }
+    body:not(.motion-paused)
+      .detail-section
+      :is(.detail-grid article, .session-list li) {
+      animation: shot linear both;
+      animation-timeline: view(block);
+    }
+    @media (max-width: 760px) and (min-height: 581px) {
+      body:not(.motion-paused) .story-moments article {
+        view-timeline-inset: calc(33svh + 68px) 0;
+      }
+    }
+  }
+}
+
+.motion-paused .drag-label,
+.motion-paused .story-index i {
+  transition: none;
+}
+.hero .sculpture:not(.rendered) + .drag-label {
+  opacity: 0;
+}
+html:has(.motion-paused) {
+  scroll-behavior: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.motion-paused) .detail-intro h1 {
+    animation: lift-title 1s var(--motion-enter) both;
+  }
+  body:not(.motion-paused) .detail-intro :is(.lede, .planning-status) {
+    animation: appear 0.88s 0.15s both;
+  }
+  @supports (animation-timeline: view()) {
+    body:not(.motion-paused)
+      .hero:not(.opening)
+      .flight-stage:not(:focus-within) {
+      animation: appear linear reverse both;
+      animation-timeline: view(block);
+      animation-range: exit 5% exit 71%;
+    }
+    body:not(.motion-paused) #story {
+      view-timeline: --story block;
+    }
+    body:not(.motion-paused) .story-stage:not(:focus-within) {
+      animation: appear linear both;
+      animation-timeline: --story;
+      animation-range: entry 7% entry 49%;
+    }
+  }
+}
+
+/* Keep the story line legible behind the 3D stage and draw its route with scroll. */
+.story-route {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+.story-route path {
+  fill: none;
+  stroke: #f5cd7029;
+  stroke-width: 1;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+.story-route .traced {
+  stroke: #ffda7f99;
+  stroke-dasharray: 1;
+  stroke-width: 1.1;
+}
+.story-route circle {
+  fill: #ffdb76;
+}
+.story-layout {
+  position: relative;
+  isolation: isolate;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .story-route .traced {
+      stroke-dashoffset: 1;
+    }
+    body:not(.motion-paused) .story-route .traced {
+      animation: trace-route linear both;
+      animation-timeline: --story;
+      animation-range: entry 35% exit 70%;
+    }
+  }
+}
+@keyframes trace-route {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (max-width: 760px) {
+  .story-route {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  header .motion-toggle,
+  .mobile-nav summary {
+    position: relative;
+  }
+  header .motion-toggle:before,
+  .mobile-nav summary:before {
+    content: "";
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .mobile-nav summary:before {
+    left: auto;
+    right: -5px;
+    transform: translateY(-50%);
+  }
+  header#top .nav-cta {
+    min-height: 44px;
+  }
+  #gallery .gallery-turn button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+#gallery.interactive .gallery-grid.tracking .workshop-picture {
+  transition: none !important;
+}
+#gallery .gallery-grid.tracking {
+  cursor: grabbing;
+}
+
+#registration-form .field-note {
+  display: block;
+  color: #c9c5ba;
+  font-size: 12px;
+  line-height: 1.48;
+  margin-top: 7px;
+}

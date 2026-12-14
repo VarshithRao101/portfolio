@@ -1,0 +1,192 @@
+.hero {
+  isolation: isolate;
+  background: #060504;
+}
+.hero .hero-inner {
+  min-height: clamp(550px, 78svh, 900px);
+  padding-block: 65px;
+  display: flex;
+}
+.hero .hero-copy {
+  width: 65%;
+}
+.hero .hero-copy h1 {
+  font:
+    600 clamp(65px, 8.1vw, 150px)/0.97 Manrope,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.078em;
+  margin: 26px 0;
+}
+.hero .hero-copy h1 em {
+  font:
+    italic 1.13em/0.96 Georgia,
+    serif;
+  letter-spacing: -0.068em;
+  color: #ffcd32;
+}
+.hero .hero-strip {
+  background: #090908b8;
+}
+.hero .hero-copy .lede {
+  font:
+    500 clamp(16px, 1.34vw, 21px)/1.55 Manrope,
+    Arial,
+    sans-serif;
+  max-width: 34ch;
+  color: #eee;
+}
+.hero .actions {
+  gap: 24px;
+}
+.film-play,
+#film button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  pointer-events: auto;
+  background: none;
+  border: 0;
+  color: #fff;
+  font:
+    600 14px Manrope,
+    Arial,
+    sans-serif;
+  min-height: 44px;
+  padding: 0;
+}
+.film-play span,
+#film .film-close {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #ffffff60;
+  border-radius: 50%;
+  font-size: 12px;
+}
+.film-play:hover span,
+#film button:hover {
+  color: #ffcd32;
+  border-color: currentColor;
+}
+#film {
+  position: fixed;
+  margin: auto;
+  background: #080806;
+  color: white;
+  border: 1px solid #ffffff38;
+  border-radius: 16px;
+  width: min(92vw, 960px);
+  padding: 0;
+  overflow: auto;
+}
+#film::backdrop {
+  background: #000d;
+}
+#film img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  height: min(43vh, 420px);
+}
+#film div {
+  padding: clamp(18px, 3vw, 36px);
+}
+#film .film-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: #111;
+  font-size: 28px;
+  z-index: 1;
+}
+#film small,
+#film a {
+  color: #ffcd32;
+  font: 13px var(--mono);
+}
+#film h2 {
+  font-size: clamp(32px, 4vw, 64px);
+  margin: 16px 0;
+}
+#film button {
+  min-width: 44px;
+  justify-content: center;
+}
+#film a {
+  margin-left: 16px;
+  display: inline-block;
+}
+html:has(#film[open]) {
+  overflow: hidden;
+}
+.workshop-gallery .workshop-picture:nth-child(n) {
+  rotate: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #faf8ef;
+}
+.workshop-gallery .workshop-picture img {
+  aspect-ratio: 1.6;
+}
+.workshop-gallery .workshop-picture figcaption {
+  font-size: 18px;
+  gap: 4px;
+}
+.workshop-gallery .workshop-picture figcaption small {
+  color: #b4b3ac;
+}
+.picture-wide img {
+  aspect-ratio: 2.28;
+}
+@media (max-width: 700px) {
+  .hero .hero-inner {
+    padding-block: clamp(265px, 74vw, 375px) 36px;
+    min-height: 0;
+  }
+  .hero .hero-copy {
+    width: 100%;
+  }
+  .hero .hero-copy h1 {
+    font-size: clamp(54px, 14vw, 85px);
+    margin: 12px 0;
+  }
+  .hero .hero-copy .eyebrow {
+    font-size: 9px;
+    margin-bottom: 8px;
+  }
+  .hero .hero-copy .lede {
+    margin: 16px 0;
+  }
+  .hero .actions {
+    gap: 13px;
+  }
+  .hero .actions .button {
+    padding-inline: 14px;
+    min-height: 46px;
+  }
+  .film-play {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .film-play span {
+    width: 33px;
+    height: 33px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.motion-paused) #film img {
+    animation: focus-light 5s ease-in-out both;
+  }
+  @keyframes focus-light {
+    from {
+      scale: 1.035;
+    }
+    to {
+      scale: 1.1;
+    }
+  }
+}

@@ -32,3 +32,28 @@ body.sphere-hero-in-view :is(#site-hdr,#nav){visibility:hidden;pointer-events:no
 .sh-sections{color:#c5c2b2}
 @media(max-width:1100px){.sh-side{display:contents}.sh-sections{grid-row:2}.sh-pitch{grid-column:1/-1;grid-row:4}.sphere-hero:before{background:radial-gradient(ellipse closest-side,#514725,#302b19 28%,#1b1c13 55%,#10110e)}}
 @media(max-width:767px){.sh-sections{grid-row:4}.sh-glass{backdrop-filter:none;background:linear-gradient(135deg,#25261eee,#191b15ee);box-shadow:inset 0 1px #ffffff12}.sh-outline{font-size:20vw;-webkit-text-stroke:1px #ffe07780;z-index:3}.sh-content{z-index:4}.sh-pitch{grid-row:5;margin-bottom:8px}}
+
+/* Keep the large lettering behind the object and give the amber edges a neutral field. */
+.sphere-hero{--sh-page:#0f0f0e}
+.sphere-hero:before{background:radial-gradient(ellipse 52% 68% at 66% 50%,#3a3220 0%,#1b1a16 54%,var(--sh-page) 95%)}
+.sh-outline{z-index:1;color:#ffcf4f08;-webkit-text-stroke:1px #ffe07730}
+.sh-copy h1{font-weight:500;letter-spacing:-.065em}
+.sh-copy h1 em{font-weight:400}
+.sh-pitch.sh-glass{padding:0;box-shadow:none;border:0;background:none;backdrop-filter:none}
+.sh-pitch p{font-size:14px;color:#c9c6ba}
+.sh-pill a:is(:hover,:focus-visible){background:#ffcc32;color:#131313}
+@media(min-width:1101px){
+  .sh-copy h1{font-size:clamp(64px,min(6.2vw,10.5vh),118px)}
+  .sh-content{padding-inline:clamp(36px,4.25vw,100px);padding-bottom:44px}
+}
+@media(max-width:1100px){
+  .sphere-hero:before{background:radial-gradient(ellipse closest-side,#393425 0%,#1d1c17 55%,var(--sh-page) 100%)}
+  .sh-outline{-webkit-text-stroke:1px #ffe07752}
+}
+@media(max-width:767px){
+  .sh-copy h1{font-size:clamp(42px,12vw,62px)}
+  .sh-pitch.sh-glass{padding-top:16px}
+}
+@media(max-width:359px){
+  .sh-pitch .sh-button{padding-left:12px;gap:8px;font-size:13px}
+}

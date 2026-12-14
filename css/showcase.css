@@ -63,7 +63,7 @@
   .light .featured { margin: 0 calc(var(--pad) * -1); padding-left: var(--pad); padding-right: var(--pad); }
 }
 @media (max-width: 960px) {
-  .rnd-stack { align-items: flex-start; }
+  .rnd-stack, .featured { align-items: flex-start; }
   .rnd-panel .facts { margin-top: 0; padding-top: 22px; }
   .viz-hud { flex-wrap: nowrap; }
 }
