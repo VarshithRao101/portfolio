@@ -49,18 +49,29 @@ try {
       "PASS workshop: gallery, story, school/college registration draft",
       width,
     );
-    await page.goto("http://localhost:4173/", {
+    await page.goto("http://localhost:4173/" + (width === 1366 ? "#solutions" : ""), {
       waitUntil: "domcontentloaded",
       timeout: 60000,
     });
+    if (width === 1366) {
+      await expect(el(".ps-stage")).toHaveAttribute("data-chapter", "02");
+      await page.keyboard.press("ArrowRight");
+      await expect(el(".ps-heading.ps-visible")).toHaveCSS("opacity", "1");
+      await page.keyboard.press("ArrowRight");
+      await el(".ps-extra").click();
+    }
     await el("#orbit-switch").click();
     await el(".orbit-controls button").last().click();
     await expect(el(".orbit-controls span")).toContainText("5IndShow");
     await el(".cat-row:not([inert]) .project-cover").click();
     await el(".story-plates input").check();
     await page.keyboard.press("Escape");
+    if (width === 1366) {
+      await page.keyboard.press("Escape");
+      await el("#journey").evaluate((anchor) => anchor.scrollIntoView());
+    }
     await el(".log-choices button").last().click();
-    await expect(el(".studio-log a")).toHaveAttribute("href", "event/");
+    await expect(el(".studio-log a, .ps-journal a")).toHaveAttribute("href", "event/");
     await page.keyboard.press("Shift+d");
     await expect(el(".wire-readout")).toBeVisible();
     expect(

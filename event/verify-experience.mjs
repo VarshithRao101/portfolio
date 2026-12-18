@@ -56,10 +56,18 @@ try {
     await el("#passport-register").click();
     await expect(el("#track")).toHaveValue("college");
     await expect(el("#year")).toBeEnabled();
-    await page.goto("http://localhost:4173/", {
+    await page.goto("http://localhost:4173/" + (width === 1366 ? "#solutions" : ""), {
       waitUntil: "domcontentloaded",
     });
     await expect(el(".project-cover")).toHaveCount(9);
+    if (width === 1366) {
+      await expect(el(".ps-stage")).toHaveAttribute("data-chapter", "02");
+      await expect(el("body")).not.toHaveClass(/is-loading/);
+      await page.keyboard.press("ArrowRight");
+      await expect(el(".ps-heading.ps-visible")).toHaveCSS("opacity", "1");
+      await page.keyboard.press("ArrowRight");
+      await el(".ps-extra").click();
+    }
     await el("[data-f=live]").click();
     await expect(el(".project-cover:visible")).toHaveCount(2);
     await el(".project-cover").first().click();

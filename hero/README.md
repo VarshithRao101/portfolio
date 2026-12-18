@@ -1,21 +1,66 @@
-# TRNT BEE sphere hero
+# TRNT BEE desktop hero
 
-## Latest revision
+Serve the repository root at `http://127.0.0.1:4173/`. The markup in
+`hero.html` mirrors the homepage section in `index.html`.
 
-Removed the sync, simulated operations, latency and throughput cards requested in the screenshots, including their data-update work. Yellow/charcoal replaces cyan, including the core shader, lights, bands, gradients and pointer ring. The TRNT BEE backdrop has stronger contrast. The pitch stays at the bottom left on desktop; mobile uses a single reading flow.
+`sphere-hero.js` loads the scene only for a viewport at least 768 CSS pixels
+wide with a fine primary pointer and hover support. Other devices and browsers
+without WebGL use `bee-poster.webp`, a frame of the same rendered model.
+There is no pinned scroll distance in that mode.
 
-Mobile/coarse-pointer geometry uses 120×12 band segments instead of 360×28, retaining 18 bands; the core also uses fewer segments. Pixel ratio is capped at 1.25 on mobile and 1.75 on desktop. Phone glass backgrounds avoid backdrop-filter. Existing offscreen suspension and touch rotation remain.
+## Animation
 
-All ten hero width checks, motion/cleanup tests and touch rotation checks passed. `event/verify-mobile.mjs` additionally passed 30 event page layout checks, both mobile pixel-ratio caps, and zero liquid draw calls while its hero is offscreen. This verifies browser behavior under mobile emulation, not a lag-free guarantee on every physical device. The earlier implementation notes below describe the initial version.
+- Drag the hanging hive sideways to swing it. Its suspension point stays
+  fixed. On release a damped pendulum brings the hive back to rest.
+- `hive-scene.js` handles landing at 21% scroll and takes the camera through
+  the entrance into the curved wax cells built by `hive-interior.js`.
+  Inside the chamber, a spiral of particles builds the whole bee. The
+  points in `portfolio/swarm.js` come from the articulated surfaces,
+  including the thin wing membranes, feelers and legs. The same samples
+  give the closing bee its shape.
+- Move the pointer inside the chamber to guide the bee up, down, left or
+  right. From the particle assembly until the eye zoom, drag horizontally
+  to spin the bee or vertically to tilt it. Hover separates nearby shell
+  pieces. Scrolling blends from the inspected angle to the left profile.
+  With no drag the bee turns from
+  its right profile through a frontal view. At 80% the camera follows the
+  left cornea into a lens that reveals the studio section.
+- `bee-sculpture.js` constructs the tapered abdomen, thorax and head from
+  polygonal cells with matching fur. The lower abdominal cells have zero
+  displacement weight. Each joint and wing uses a local pivot.
+- `bee-wing.js` builds four curved membranes and swept veins. The wings
+  beat as intact units. `bee-materials.js` shades the compound eyes and
+  moves the hair and shell together in response to the cursor.
+- The pause button stops idle movement and cursor separation. Deliberate
+  scrolling remains available. Reduced motion disables idle animation,
+  bounce and flying debris. Rendering stops outside the viewport and in
+  hidden tabs. The public teardown hook is `window.trntbeeSphereHero.destroy()`.
 
-The main homepage hero alone has been replaced with the requested layered Three.js sphere, using the existing brand logo. Existing sections, shop, original CSS and original JS remain unchanged. The old hive canvas is no longer in the hero; its existing script safely skips its absent canvas.
+## Closing scene
 
-`hero.html` records the installed hero markup; the served markup is in the root `index.html`. Styling is scoped in `sphere-hero.css`. Three.js and its license are vendored locally. `initSphereHero(root, options)` is exported from `sphere-hero.js` and returns `destroy()`. It supports bands, wave, cover, speed, turn, follow, drag, band/sheen/rim/glow colors, core colors and data simulation. Numeric options can also be supplied as section data attributes; explicit options win.
+After contact, the camera leaves the left eye and the bee dissolves into
+the interactive profile selector at `#connect`. A new scroll past the
+profiles starts the timed ending at `#wordmark`. The points sweep into a
+pair of wings and assemble on the beveled logo and letters built in
+`portfolio/signature.js`. Moving the cursor tilts the metal and releases
+a few gold flecks. After the reveal, drag any serif letter to pick it up.
+Each letter springs back independently on release. Scrolling up returns
+to the profiles. Reduced motion skips the reveal and spring oscillations.
 
-The sync/feed/latency/throughput cards explicitly identify their data as simulated. They do not claim production telemetry. Studio navigation and actions link to existing sections, store and workshop. The demo uses the requested cyan palette; the workshop keeps its yellow theme.
+## Checks
 
-The hero uses one requestAnimationFrame loop for scene, pointer and demo data. It suspends out of view and in hidden tabs. Reduced motion freezes autonomous movement and leaves direct pointer/touch interaction available. Horizontal touch gestures rotate the sphere; vertical page scrolling remains native. `destroy()` cancels animation and listeners, disconnects observers, restores data markup and disposes WebGL resources.
+From `event/`, with project dependencies and Edge installed, run
 
-Preview: http://localhost:4173/ . Tests use the event directory's Playwright dependency: `node verify-main-hero.mjs` and `node verify-interaction.mjs` from `event/`. Checks passed at widths 320, 360, 390, 480, 600, 768, 820, 1000, 1100 and 1440: card bounds/overflow, pointer behavior, reduced motion, cleanup, touch rotation and browser runtime errors. Desktop/mobile screenshots inspected. Real-device frame-rate benchmarking is not included.
+```sh
+node verify-main-hero.mjs
+node verify-formation.mjs
+node verify-transformation.mjs
+node verify-bee-turn.mjs
+node verify-closing.mjs
+node verify-wordmark.mjs
+node verify-interaction.mjs
+```
 
-A comparison against the saved pre-change homepage verified that only the hero and its two asset references changed. No commit, push or deployment was performed.
+These checks cover desktop layout, the hanging hive, wheel and stage controls,
+body scatter, intact wings, manual rotation, left-eye alignment, reverse
+scrolling, pause, reduced motion, teardown and desktop-only activation.

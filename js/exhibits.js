@@ -49,8 +49,9 @@
  [photo.src,photo.alt,copy.textContent,link.href,link.textContent],
  ['images/projects/inspire.webp','Inspire college website','In 2026, Inspire brought admissions, fees, salaries and reports for four campuses into one system.','#solutions','See the work ↗'],
  ['event/assets/editorial/agents.webp','AI concept image of an agent design workspace','Next up is a proposed two-day AI workshop for school and college students. Explore both tracks and try a sample challenge.','event/','Explore the workshop ↗']];
- log.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
-  log.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+ const milestones=log.querySelectorAll('button');
+ milestones.forEach((b,i)=>b.onclick=()=>{
+  milestones.forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
   [photo.src,photo.alt,copy.textContent,link.href,link.textContent]=entries[i];
  });
  const wire=$('#studio-wire'),readout=document.createElement('output');
