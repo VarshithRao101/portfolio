@@ -1,8 +1,9 @@
 /* This enhancement starts at the four-item list. All original content is
-   available inline on touch devices and when the 3D stage cannot initialise. */
+   available inline if motion or accelerated graphics are unavailable. */
 #divisions.ps-intro-active {padding-bottom:clamp(56px,8vw,110px)}
 .ps-intro-active .divisions,.ps-source {display:none!important}
 .ps-track {
+  --stage-height:100svh;
   position:relative;
   background:#020304;
   color:#f6f5ef;
@@ -16,7 +17,7 @@
   content:''; position:absolute; inset:0 0 auto; height:15svh; z-index:1;
   background:linear-gradient(var(--bg),transparent); pointer-events:none;
 }
-.ps-stage { position:sticky; top:0; height:100svh; overflow:hidden; isolation:isolate }
+.ps-stage { position:sticky; top:0; height:var(--stage-height); overflow:hidden; isolation:isolate }
 .ps-space,.ps-grid,.ps-sky,.ps-pages { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
 .ps-space {
   inset:-6%; width:112%; height:112%;
@@ -82,6 +83,10 @@
 }
 .ps-project.ps-visible:not([inert]) {pointer-events:auto}
 .ps-copy {min-width:0}
+.ps-details {display:none}
+.ps-detail-dialog h3 {font:700 30px/1.08 var(--f-display); margin-bottom:14px}
+.ps-detail-dialog .facts {padding-top:20px}
+.ps-detail-dialog .pillars {margin-top:18px}
 .ps-copy h3 {
   font:700 min(6.5vw,11.4svh)/.99 var(--f-display); letter-spacing:-.027em;
   margin:clamp(12px,2.25svh,32px) 0;
@@ -272,7 +277,7 @@ html.fx-ring-on body.ps-outside .fx-dot {width:5px;height:5px;margin:-2.5px}
 .ps-stage[data-kind="signature"] {
   background:radial-gradient(ellipse 44% 46% at 50% 46%,#231506 0%,#0d0904 55%,#020204 100%);
 }
-/* The 3D mark replaces the inline word and footer navigation on desktop. */
+/* The 3D mark replaces the inline word and footer navigation. */
 .ps-stage footer.footer .wrap {display:none}
 .ps-stage[data-pick="grab"] {cursor:grab}
 .ps-stage[data-pick="grabbing"] {cursor:grabbing;user-select:none}
@@ -281,4 +286,125 @@ html.fx-ring-on body.ps-outside:has(.ps-stage[data-pick]) .fx-dot {display:none}
   .ps-side[data-dir="-1"] {left:2vw}
   .ps-side[data-dir="1"] {right:2vw}
   .ps-profiles {width:94%}
+}
+
+/* The track uses stable scroll distances while the stage fills the space
+   left by the browser toolbar. Only the band over the letters owns a
+   vertical drag. A swipe above or below it can always leave the finale. */
+@media(pointer:coarse) {
+  .ps-track {--stage-height:100dvh}
+  .ps-space {background-image:radial-gradient(ellipse 37% 64% at 47% 40%,#3b495840 0%,transparent 94%),url(space-mobile.webp)}
+  .ps-stage[data-kind="flight"] {touch-action:pan-y pinch-zoom}
+  .ps-stage[data-kind="signature"] .ps-letter-zone {
+    position:absolute; z-index:5; left:5%; right:5%;
+    top:calc(50% + min(1.6vw,3svh)); height:min(16vw,30svh);
+    touch-action:pinch-zoom;
+  }
+  .ps-project:not(.ps-visible) .ps-card {will-change:auto}
+  .ps-project:not(.ps-visible) {display:none}
+  .ps-profiles button {min-height:44px}
+}
+@media(max-width:767px), (max-height:580px), (pointer:coarse) and (orientation:portrait) {
+  .ps-bottom {
+    bottom:max(10px,env(safe-area-inset-bottom));
+    padding:0 max(4.5vw,env(safe-area-inset-right)) 0 max(4.5vw,env(safe-area-inset-left));
+  }
+  .ps-index {gap:0}
+  .ps-index button {width:clamp(34px,11vw,50px); justify-content:center; min-height:44px}
+  .ps-index button:after {position:absolute; bottom:6px}
+  .ps-index button[aria-current]:after {width:18px; margin:0}
+  .ps-bottom .ps-scroll {display:none}
+  .ps-bottom .ps-arrow {width:44px}
+  .ps-bottom .ps-extra {position:absolute; bottom:100%; left:5.5%; padding:10px 0; min-height:40px; color:var(--metal); font-size:13px}
+  .ps-controls {gap:8px}
+  .ps-side {top:68%; padding:13px}
+  .ps-side[data-dir="-1"] {left:6vw}
+  .ps-side[data-dir="1"] {right:6vw}
+  .ps-profiles {width:94%;gap:1.8vw;font-size:clamp(10px,2.8vw,13px);letter-spacing:.07em;bottom:max(10svh,env(safe-area-inset-bottom))}
+  .ps-profiles a {padding:1.3em 1em;min-width:30vw}
+  .ps-mail .mail-big {font-size:clamp(14px,4.6vw,20px); gap:.65em}
+  .ps-mail h2 {font-size:min(12vw,15svh)}
+  .ps-dialog {width:94vw;padding:54px 5vw 24px}
+  .ps-dialog .ps-close {width:40px; top:8px; right:10px}
+  .ps-gallery .cat-head {padding-top:10px}
+}
+@media (orientation:portrait) and (max-width:1024px) {
+  .ps-label span {bottom:36px;left:7px}
+  .ps-label i {width:34px}
+  .ps-project {
+    width:min(88vw,620px); top:max(8svh,62px); bottom:calc(64px + env(safe-area-inset-bottom));
+    height:auto; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr);
+    gap:clamp(14px,3svh,34px); align-content:start;
+  }
+  .ps-project:is(.ps-research,.ps-work) {bottom:calc(97px + env(safe-area-inset-bottom))}
+  .ps-copy h3,.ps-community .ps-copy h3,.ps-merch .ps-copy h3 {font-size:min(11vw,6svh);margin:1.25svh 0}
+  .ps-copy .ps-tag {font-size:clamp(9px,2.55vw,12px);letter-spacing:.08em;white-space:normal}
+  .ps-copy .ps-intro {font-size:clamp(16px,2.25svh,22px);line-height:1.16}
+  .ps-copy .ps-desc {font-size:clamp(13px,1.75svh,18px);line-height:1.39;margin-top:1.2svh}
+  .ps-research .facts {margin-top:1.8svh;gap:8px}
+  .ps-research .facts div {padding-top:1.1svh}
+  .ps-research .facts dt {font-size:clamp(15px,2.2svh,21px)}
+  .ps-research .facts dd {line-height:1.2; font-size:clamp(10px,1.38svh,14px)}
+  .ps-actions {margin-top:1.65svh; font-size:14px}
+  .ps-project .ps-card {height:100%; min-height:0; max-height:106vw; min-width:0}
+  .ps-project.ps-inspire .ps-card {height:auto;max-height:100%}
+  .ps-community .ps-card,.ps-merch .ps-card {width:auto;max-width:92%; height:100%}
+  .ps-community .ps-card {max-height:67vw}
+  .ps-merch .ps-card {max-height:90vw}
+  .ps-copy .pillars li {padding:.85svh 0}
+  .ps-copy .join {margin-top:1.6svh}
+  .ps-copy .join .btn {flex:1 1 auto;min-height:38px;justify-content:center}
+  .ps-journal .log-choices button {padding:1.35svh 0}
+  .ps-journal figure {min-height:0}
+  .ps-journal figcaption {padding-top:1.2svh}
+  .ps-journal figcaption a {margin-top:.6svh}
+  .ps-research .ps-card {height:calc(100% - 44px);align-self:start}
+  .ps-card .rnd-viz figcaption {top:calc(100% + 12px);font-size:11px;line-height:1.27}
+  .ps-card .scan-bar {padding:6px 10px}
+  .ps-card .scan-code {font-size:10px;line-height:1.35;padding:6px 0}
+  .ps-card .scan-note {font-size:12px;line-height:1.2}
+  .ps-card .scan-note p,.ps-card .scan-note code {font-size:11px}
+}
+@media(orientation:portrait) and (max-width:767px), (max-height:580px) {
+  .ps-card .trip-plan {grid-template-columns:1fr 1fr;padding:5px;gap:4px}
+  .ps-card .trip-plan li {padding:4px;gap:3px;font-size:11px;line-height:1.2}
+  .ps-card .trip-plan li b,.ps-card .trip-plan li .eco {font-size:10px}
+  .ps-card .trip-alert {font-size:11px;top:5px;left:5px;padding:5px 8px}
+}
+@media(orientation:portrait) and (max-height:790px), (orientation:portrait) and (max-width:365px), (max-height:480px) {
+  .ps-research .ps-copy :is(.facts,.ps-desc) {display:none}
+  .ps-community .ps-copy .pillars {display:none}
+  .ps-community .ps-copy .join {margin-top:0}
+  .ps-details {display:block; color:var(--metal); min-height:40px;font-size:13px}
+}
+@media(orientation:portrait) and (max-height:740px) {
+  .ps-project {top:54px;gap:14px;grid-template-rows:minmax(0,auto) minmax(33svh,1fr)}
+  .ps-project .ps-copy {max-height:100%; overflow:auto; overscroll-behavior:auto}
+  .ps-copy .ps-desc {font-size:13px;line-height:1.3}
+  .ps-copy h3 {margin:7px 0}
+  .ps-card .viz-hud {top:5px;left:5px}
+  .ps-card .viz-hud div {padding:3px 6px}
+  .ps-card .viz-hud b {font-size:14px}
+  .ps-card .viz-villages {bottom:4px;gap:2px;left:4px;right:4px}
+  .ps-card .viz-villages li {padding:3px 5px;font-size:10px;gap:3px}
+}
+@media(orientation:landscape) and (max-height:580px) {
+  .ps-project {top:14px;bottom:70px;height:auto;width:88vw;gap:3vw;grid-template-rows:minmax(0,1fr)}
+  .ps-project .ps-copy {max-height:100%;overflow:auto;overscroll-behavior:auto}
+  .ps-project .ps-card {max-height:100%}
+  .ps-bottom .ps-extra {left:50%;bottom:0;transform:translateX(-50%)}
+  .ps-project.ps-research {top:10px;bottom:58px}
+  .ps-research .ps-card {height:calc(100% - 54px);align-self:start;margin-top:6px}
+  .ps-research .rnd-viz figcaption {top:calc(100% + 10px)}
+  .ps-card .trip-plan li .eco {display:none}
+  .ps-side {top:38%}
+  .ps-profiles {bottom:4svh}
+}
+@media (max-width:365px) and (orientation:portrait) {
+  .ps-research .ps-card {height:calc(100% - 56px)}
+  .ps-card .trip-plan li .eco {display:none}
+  .ps-copy .join .btn {padding-inline:5px; font-size:10px;gap:4px}
+  .ps-card .scan-note {font-size:11px; padding:5px}
+  .ps-card .scan-path {margin-top:3px; font-size:10px}
+  .ps-card .ln {padding:0 6px;gap:6px}
 }

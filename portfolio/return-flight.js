@@ -1,13 +1,14 @@
 import * as THREE from '../hero/vendor/three.module.js';
-import { createBee } from '../hero/bee-sculpture.js';
-import { createSwarm, surfaceReveal } from './swarm.js?v=signature-2';
-import { disposeScene } from './objects.js';
-import { createSignature } from './signature.js?v=signature-2';
+import { compact } from '../hero/render-profile.js';
+import { createBee } from '../hero/bee-sculpture.js?v=mobile-1';
+import { createSwarm, surfaceReveal } from './swarm.js?v=mobile-1';
+import { disposeScene } from './objects.js?v=mobile-1';
+import { createSignature } from './signature.js?v=mobile-1';
 
 const { smoothstep } = THREE.MathUtils;
 
 // Pull out of the same compound eye used by the opening bee.
-export function createReturnFlight(controls) {
+export function* prepareReturnFlight(controls, renderer) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * Math.atan(0.3)), 1, 0.00002, 65);
   const key = new THREE.DirectionalLight(0xffefd8, 2.65);
@@ -18,10 +19,13 @@ export function createReturnFlight(controls) {
   const bee = createBee();
   const yaw = 0.128;
   bee.update(0, 0, 0, 0, 0, yaw);
+  if (compact) yield;
   const { cloud, mask, uniforms, fit } = createSwarm(bee.root);
+  if (compact) yield;
   const mark = createSignature(cloud, uniforms, controls);
   scene.add(bee.root, cloud, mark.mesh);
   const dissolve = surfaceReveal(bee.root);
+  if (compact) renderer.compile(scene, camera);
   function render(renderer, state, aspect, ratio, h) {
     const { t, x, y, pointer, pulse, progress, kind, reduce, seconds, rotation } = state;
     const end = kind === 'signature';
@@ -36,7 +40,7 @@ export function createReturnFlight(controls) {
       camera.updateProjectionMatrix();
     }
     camera.position.set(0, 0, 10);
-    const size = Math.min(width / 7.6, 0.895);
+    const size = Math.min(width / (compact ? 6.5 : 7.6), 0.895);
     const root = bee.root;
     root.scale.setScalar(size);
     root.rotation.set(-0.087, yaw, -0.018);
@@ -68,7 +72,9 @@ export function createReturnFlight(controls) {
     uniforms.cursor.value.set(x, -y);
     uniforms.power.value = reduce ? 0 : pointer;
     uniforms.glow.value = pulse;
-    uniforms.pixel.value = (ratio * Math.min(1.18, Math.max(0.84, h / 900)) * size) / 0.895;
+    uniforms.pixel.value = compact
+      ? ratio * 0.94
+      : (ratio * Math.min(1.18, Math.max(0.84, h / 900)) * size) / 0.895;
     uniforms.form.value = form;
     camera.updateMatrixWorld();
     mark.update(camera, aspect, state);

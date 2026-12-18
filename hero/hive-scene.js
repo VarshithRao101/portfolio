@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js';
+import { compact } from './render-profile.js';
 
 const { smoothstep, lerp } = THREE.MathUtils;
 const tau = Math.PI * 2;
@@ -51,8 +52,8 @@ function skep() {
   const positions = [],
     uv = [],
     indices = [];
-  const slices = 144,
-    steps = 22;
+  const slices = compact ? 80 : 144,
+    steps = compact ? 14 : 22;
   rings.forEach((radius, k) => {
     const center = k * 0.257 + 0.155;
     const base = positions.length / 3;
@@ -133,7 +134,13 @@ function skep() {
       }
       nest.add(
         new THREE.Mesh(
-          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path, true), 192, thickness * 0.58, 7, true),
+          new THREE.TubeGeometry(
+            new THREE.CatmullRomCurve3(path, true),
+            compact ? 112 : 192,
+            thickness * 0.58,
+            7,
+            true,
+          ),
           i === 1 ? glint : cord,
         ),
       );
@@ -261,7 +268,7 @@ export function createHiveScene(scene) {
       void main(){
         float twist=.74+.2*sin(vUv.y*101.+vUv.x*18.85);
         float light=.7+.3*cos(vUv.x*6.283+.7);
-        gl_FragColor=vec4(vec3(.95,.57,.18)*twist*light,1.);
+        gl_FragColor=vec4(vec3(.95,.57,.18)*twist*light,1.-smoothstep(.68,1.,vUv.y));
       }`,
   });
   const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 6, 16), cord);
@@ -273,21 +280,22 @@ export function createHiveScene(scene) {
   const entrance = new THREE.Vector3();
   const chamber = new THREE.Group();
   scene.add(chamber);
-  function positionHive(p, time, width, ratio, reduced, swing, camera) {
+  function positionHive(p, time, width, ratio, reduced, swing, camera, portrait) {
     const focus = smoothstep(p, 0.046, 0.237);
     const fall = Math.min(1, p / 0.211);
     const drop = fall * fall;
     const impact = THREE.MathUtils.clamp((p - 0.211) / 0.157, 0, 1);
     const bounce = reduced ? 0 : Math.abs(Math.sin(impact * 8.4)) * Math.exp(-4.95 * impact);
-    const startSize = Math.min(1.045, width * 0.133);
+    const startSize = portrait ? Math.min(0.7, width * 0.225) : Math.min(1.045, width * 0.133);
     const size = lerp(startSize, Math.min(1.24, width * 0.255), smoothstep(p, 0.21, 0.3));
-    const floorY = -2.02;
+    const floorY = portrait ? -2.39 : -2.02;
     // Pivot a rigid pendulum about the top of the screen. The anchor stays
     // fixed, and the other end of the cord meets the actual loop in 3D.
     const attached = 1 - smoothstep(p, 0, 0.17);
     const angle = (swing + 0.028 * Math.sin(time * 1.23)) * attached;
-    pivot.set(width * 0.185, 3.015, 0);
-    const length = pivot.y - 0.37 + 1.23 * startSize;
+    // In portrait the rope starts just below the headline.
+    pivot.set(portrait ? 0 : width * 0.185, portrait ? 0.96 : 3.015, 0);
+    const length = portrait ? pivot.y + 1.39 : pivot.y - 0.37 + 1.23 * startSize;
     const x = pivot.x * (1 - focus) + Math.sin(angle) * length;
     const y = lerp(pivot.y - Math.cos(angle) * length, floorY, drop) + bounce * 0.48;
     const squash = reduced ? 0 : 0.112 * Math.sin(impact * 15.7) * Math.exp(-9 * impact);

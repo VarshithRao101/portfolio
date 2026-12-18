@@ -12,8 +12,10 @@
     new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { rootMargin: '100px' }).observe(el);
   }
   function fitCanvas(c) {
-    const r = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+    // Layout dimensions stay stable while a portfolio card flies past the
+    // camera. Projected bounds would reallocate the canvas on every frame.
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(c.clientWidth * dpr)), h = Math.max(1, Math.round(c.clientHeight * dpr));
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } // resizing clears and reallocates, so only when needed
     return dpr;
   }
@@ -122,7 +124,7 @@
       octx.putImageData(img, 0, 0);
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(off, 0, 0, cv.width, cv.height);
-      const sx = cv.width / W, sy = cv.height / H, dpr = cv.width / cv.getBoundingClientRect().width;
+      const sx = cv.width / W, sy = cv.height / H, dpr = cv.width / Math.max(1, cv.clientWidth);
       // breach marker
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5 * dpr;
       ctx.beginPath(); ctx.arc(dam.x * sx, dam.y * sy, 7 * dpr, 0, Math.PI * 2); ctx.stroke();
@@ -135,7 +137,12 @@
         ctx.fillStyle = flooded ? '#ff4d2e' : '#fff';
         ctx.fillRect(v.x * sx - 4 * dpr, v.y * sy - 4 * dpr, 8 * dpr, 8 * dpr);
         ctx.fillStyle = 'rgba(255,255,255,.85)';
-        ctx.fillText(v.name, v.x * sx + 8 * dpr, v.y * sy + 4 * dpr);
+        const labelX = v.x * sx + 8 * dpr;
+        if (labelX + ctx.measureText(v.name).width > cv.width) {
+          ctx.textAlign = 'right';
+          ctx.fillText(v.name, v.x * sx - 8 * dpr, v.y * sy + 18 * dpr);
+          ctx.textAlign = 'left';
+        } else ctx.fillText(v.name, labelX, v.y * sy + 4 * dpr);
       });
       host.querySelector('[data-t]').textContent = Math.round(t * .6) + ' min';
       host.querySelector('[data-a]').textContent = Math.round(wet / N * 100) + '%';
@@ -226,7 +233,7 @@
     const counts = tiers.map(() => 0);
     let parts = [], spent = 0, answered = 0, running = false, raf = 0, last = 0, spawn = 0;
     function layout() {
-      const w = cv.width, h = cv.height, dprL = w / Math.max(1, cv.getBoundingClientRect().width);
+      const w = cv.width, h = cv.height, dprL = w / Math.max(1, cv.clientWidth);
       const top = Math.max(h * .2, 78 * dprL), rowH = (h - top - h * .03) / tiers.length; // leave room for the readouts
       return { w, h, top, rowH, left: w * .06, right: w * .94 };
     }

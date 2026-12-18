@@ -17,7 +17,7 @@ function init() {
 
   let renderer, scene, camera, controls, rim, key, clock, started = false, visible = false;
   const cache = new Map();      // id -> Promise<{ root, mixer }>
-  let current = null, index = 0, token = 0;
+  let current = null, index = 0, token = 0, frame = 0;
 
   function setup() {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: window.devicePixelRatio < 1.5, alpha: true, powerPreference: 'high-performance' });
@@ -32,6 +32,7 @@ function init() {
     rim = new THREE.PointLight('#ff8a00', 30, 12); rim.position.set(-1.8, 0.6, -1.6); scene.add(rim);
 
     controls = new OrbitControls(camera, canvas);
+    if (coarse) canvas.style.touchAction = 'pan-y pinch-zoom';
     controls.enableZoom = false; controls.enablePan = false; controls.enableDamping = true;
     controls.minPolarAngle = Math.PI * 0.32; controls.maxPolarAngle = Math.PI * 0.6;
     controls.autoRotate = !reduce; controls.autoRotateSpeed = 2;
@@ -40,7 +41,6 @@ function init() {
     controls.target.set(0, -0.32, 0); // sit the model above the name panel
     clock = new THREE.Clock();
     window.addEventListener('resize', resize); resize();
-    loop();
   }
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -109,8 +109,8 @@ function init() {
   }
 
   function loop() {
-    requestAnimationFrame(loop);
     if (!visible) return;
+    frame = requestAnimationFrame(loop);
     const dt = clock.getDelta();
     if (current && current.mixer) current.mixer.update(dt);
     controls.update();
@@ -130,8 +130,9 @@ function init() {
 
   new IntersectionObserver(([en]) => {
     visible = en.isIntersecting;
+    cancelAnimationFrame(frame);
     if (visible && !started) { started = true; setup(); show(0); }
-    if (visible && started) resize();
+    if (visible && started) { resize(); clock.start(); loop(); }
   }, { rootMargin: '200px' }).observe(stage);
 }
 

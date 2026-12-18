@@ -22,7 +22,7 @@ try{
  }
  const touch=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
  const mobile=await touch.newPage();await mobile.goto('http://localhost:4173/',{waitUntil:'domcontentloaded'});await mobile.waitForFunction(()=>!!window.trntbeeSphereHero);
- assert.equal(await mobile.locator('.bee-journey.sh-enabled').count(),0,'Touch devices should have no pinned scroll track');
+ assert.equal(await mobile.locator('.bee-journey.sh-enabled').count(),0,'Reduced motion on a phone should remove the pinned track');
  assert.equal(await mobile.locator('.sphere-hero.sh-fallback').count(),1);
- console.log('PASS: workshop trail, pause, scroll-linked movement, desktop-only homepage animation.');
+ console.log('PASS: workshop trail, pause, scroll-linked movement, mobile reduced-motion fallback.');
 }finally{await browser.close();}

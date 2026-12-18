@@ -32,7 +32,7 @@
 
   /* ---------- smooth scroll ---------- */
   let lenis = null;
-  if (!reduce && window.Lenis) {
+  if (!reduce && window.Lenis && (fine || !document.querySelector('.bee-journey'))) {
     // slow, weighty scrolling: low lerp means each wheel tick glides out over longer
     lenis = new Lenis({ lerp: 0.07, wheelMultiplier: 0.85, touchMultiplier: 1.2, smoothWheel: true });
     if (hasGsap) {

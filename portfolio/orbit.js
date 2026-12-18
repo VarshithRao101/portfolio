@@ -15,7 +15,7 @@ export function beeOrbit(stage, on) {
     grab = null;
   }
   on(stage, 'pointerdown', (event) => {
-    if (!enabled || event.button !== 0 || event.target.closest('button,a')) return;
+    if (!enabled || !event.isPrimary || event.button !== 0 || event.target.closest('button,a')) return;
     grab = { x: event.clientX, angle: target, id: event.pointerId };
     stage.setPointerCapture(event.pointerId);
   });
@@ -24,12 +24,13 @@ export function beeOrbit(stage, on) {
   on(stage, 'lostpointercapture', () => {
     grab = null;
   });
-  on(stage, 'pointerleave', () => {
-    if (grab) return;
+  on(stage, 'pointerleave', (event) => {
+    if (grab || event.pointerType === 'touch') return;
     target = bias = tau * Math.round(angle / tau);
     tilt = 0;
   });
   function aim(event, x, y) {
+    if (event.pointerType === 'touch' && !grab) return;
     if (!enabled || (!grab && (event.target.closest('.ps-profiles') || y > 0.68))) return;
     if (grab) {
       target = grab.angle + ((event.clientX - grab.x) * tau) / (stage.clientWidth * 0.58);

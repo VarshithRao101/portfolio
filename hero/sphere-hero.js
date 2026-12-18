@@ -1,7 +1,6 @@
-// Only load Three.js and build the geometry for a desktop pointing device.
-// Crossing the breakpoint releases the scene and its scroll track.
+import { journeyEnabled } from './render-profile.js';
+
 export function initSphereHero(root) {
-  const desktop = matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)');
   let scene,
     generation = 0;
 
@@ -9,10 +8,10 @@ export function initSphereHero(root) {
     const request = ++generation;
     scene?.destroy();
     scene = null;
-    root.classList.toggle('sh-fallback', !desktop.matches);
-    if (!desktop.matches) return;
+    root.classList.toggle('sh-fallback', !journeyEnabled.matches);
+    if (!journeyEnabled.matches) return;
     try {
-      const { startJourney } = await import('./bee-journey.js?v=signature-2');
+      const { startJourney } = await import('./bee-journey.js?v=mobile-1');
       if (generation === request) scene = startJourney(root);
     } catch (error) {
       console.warn('Could not start the bee scene.', error);
@@ -24,13 +23,13 @@ export function initSphereHero(root) {
     document.body.classList.toggle('sphere-hero-in-view', entry.isIntersecting);
   });
   visibility.observe(root);
-  desktop.addEventListener('change', selectMode);
+  journeyEnabled.addEventListener('change', selectMode);
   selectMode();
 
   return {
     destroy() {
       generation++;
-      desktop.removeEventListener('change', selectMode);
+      journeyEnabled.removeEventListener('change', selectMode);
       scene?.destroy();
       visibility.disconnect();
       root.classList.remove('sh-fallback');

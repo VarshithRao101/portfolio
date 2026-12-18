@@ -1,7 +1,8 @@
 import * as THREE from '../hero/vendor/three.module.js';
 
-import { createReturnFlight } from './return-flight.js?v=signature-2';
-import { openers, disposeScene } from './objects.js';
+import { prepareReturnFlight } from './return-flight.js?v=mobile-1';
+import { openers, disposeScene } from './objects.js?v=mobile-1';
+import { compact, mobileRatio } from '../hero/render-profile.js';
 
 const { lerp, smoothstep } = THREE.MathUtils;
 const width = 2.76,
@@ -131,7 +132,7 @@ function starfield() {
   const rand = () => (state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296;
   const vertices = [],
     seeds = [];
-  for (let i = 0; i < 3600; i++) {
+  for (let i = 0; i < (compact ? 1500 : 3600); i++) {
     vertices.push((rand() - 0.5) * 44, (rand() - 0.5) * 22, -rand() * 19);
     seeds.push(rand(), rand(), rand());
   }
@@ -184,21 +185,40 @@ function starfield() {
 }
 
 export function createStage(canvas, controls) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: !compact || devicePixelRatio < 1.5,
+    alpha: true,
+  });
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * Math.atan(0.3)), 1, 0.08, 48);
   camera.position.z = 10;
-  const texture = new THREE.TextureLoader().load(new URL('./wing.png', import.meta.url).href, controls.start);
-  texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+  const art = new URL(compact ? './wing-mobile.webp' : './wing.png', import.meta.url);
+  let disposed = false,
+    painted = false;
+  const texture = new THREE.TextureLoader().load(art.href, (image) => {
+    if (disposed) return;
+    if (compact && !painted) {
+      // Upload textures and buffers before the first swipe into the stage.
+      renderer.initTexture(image);
+      renderer.render(scene, camera);
+    }
+    controls.start();
+  });
+  texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), compact ? 2 : 8);
   const { mesh, update, stamp } = makeCard(texture);
   const { points, uniforms } = starfield();
   const display = new THREE.Group();
   display.add(mesh);
   scene.add(display, points);
+  if (compact) renderer.compile(scene, camera);
   const models = new Map([['01', { root: mesh }]]);
   let current, flight;
+  const preparation = prepareReturnFlight(controls, renderer);
+  // Progress one step per idle slot, or finish immediately for a direct link.
   function ready() {
-    if (!flight) flight = createReturnFlight(controls);
+    if (!flight) flight = preparation.next().value;
+    return !!flight;
   }
   const pin = new THREE.Vector3();
   const label = { x: 0, y: 0, alpha: 0 };
@@ -209,12 +229,14 @@ export function createStage(canvas, controls) {
     if (!w || !h) return;
     camera.aspect = aspect = w / h;
     camera.updateProjectionMatrix();
-    uniforms.pixel.value = Math.min(devicePixelRatio, 1.65, Math.sqrt(2500000 / (w * h)));
-    renderer.setPixelRatio(uniforms.pixel.value);
-    renderer.setSize(w, h, false);
+    uniforms.pixel.value = compact
+      ? mobileRatio(w, h)
+      : Math.min(devicePixelRatio, 1.65, Math.sqrt(2500000 / (w * h)));
+    renderer.setDrawingBufferSize(w, h, uniforms.pixel.value);
   }
 
   function paint(state) {
+    painted = true;
     const { t, x, y, travel, code, cover, progress, reduce, kind } = state;
     const closing = kind === 'flight' || kind === 'signature';
     uniforms.tick.value = t;
@@ -241,7 +263,7 @@ export function createStage(canvas, controls) {
       const lift = reduce ? 0 : 1 - pop;
       const rising = progress < 0 ? 1 - smoothstep(progress, state.arrival, 0) : 0;
       const scale = reduce ? 0.95 : lerp(0.66, 1, pop) + 0.34 * zoom;
-      display.scale.setScalar(scale * Math.min(1, aspect * 1.2));
+      display.scale.setScalar(scale * Math.min(1, aspect * (code === '01' ? 1.37 : 1.15)));
       display.position.set(
         0.083 * x + Math.min(5, aspect * 3) * swing,
         Math.sin(t * 1.24) * 0.065 - 1.26 * lift - 3.54 * rising + 4.45 * swing,
@@ -257,7 +279,7 @@ export function createStage(canvas, controls) {
     }
     renderer.render(scene, camera);
     if (closing) {
-      ready();
+      while (!flight) ready();
       flight.render(renderer, state, aspect, uniforms.pixel.value, h);
     } else flight?.reset();
     if (label.alpha) {
@@ -272,6 +294,8 @@ export function createStage(canvas, controls) {
     return label;
   }
   function dispose() {
+    disposed = true;
+    preparation.return();
     texture.dispose();
     stamp.dispose();
     disposeScene(scene);

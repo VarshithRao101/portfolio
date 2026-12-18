@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import { makeWing } from './bee-wing.js';
 import { beeMaterials } from './bee-materials.js';
+import { compact } from './render-profile.js';
 
 const V = THREE.Vector3;
 const { smoothstep } = THREE.MathUtils;
@@ -82,7 +83,7 @@ function buildCoat(type, radii) {
       for (const p of [pa, pb, inset(pa), inset(pa), pb, inset(pb)]) add(p, axis, 0, 1, -1);
       // Populate each triangle in barycentric coordinates. Keep a distinct
       // comb direction on the face, thorax and tapered abdomen.
-      const strands = head ? 22 : tail ? 15 : 26;
+      const strands = compact ? (head ? 6 : tail ? 5 : 9) : head ? 22 : tail ? 15 : 26;
       for (let j = 0; j < strands; j++) {
         const u = Math.sqrt(random()),
           v = random();
@@ -103,7 +104,7 @@ function buildCoat(type, radii) {
         hair.z += 0.45 * (random() - 0.5);
         hair.normalize();
         const tip = root.clone().addScaledVector(hair, length);
-        const width = 0.004 * (0.42 + random());
+        const width = (compact ? 0.007 : 0.004) * (0.42 + random());
         const cross = new V(-hair.y, hair.x, random() - 0.5).normalize().multiplyScalar(width);
         const shade = 0.5 + random() * 0.75;
         add(root.clone().sub(cross), dir, gold, shade * 0.64);
@@ -127,8 +128,8 @@ function buildCoat(type, radii) {
 export function createBee() {
   const root = new THREE.Group();
   const m = beeMaterials();
-  const sphere = new THREE.SphereGeometry(1, 24, 16);
-  const lens = new THREE.SphereGeometry(1, 96, 64);
+  const sphere = compact ? new THREE.SphereGeometry(1, 12, 8) : new THREE.SphereGeometry(1, 24, 16);
+  const lens = compact ? new THREE.SphereGeometry(1, 56, 40) : new THREE.SphereGeometry(1, 96, 64);
   const wire = new THREE.MeshBasicMaterial({ color: 0xffb022, wireframe: true });
   const group = (parent, x, y, z) => {
     const g = new THREE.Group();

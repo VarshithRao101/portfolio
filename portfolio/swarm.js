@@ -1,4 +1,5 @@
 import * as THREE from '../hero/vendor/three.module.js';
+import { compact } from '../hero/render-profile.js';
 
 // Sample the *surfaces* of the original articulated bee. Vertex sampling
 // would overpopulate the tips of its hairs and leave the wing membranes bare.
@@ -30,7 +31,7 @@ function samples(root, depth) {
     const gold = material.color?.getHex() === 0xe89719;
     const vein = gold && mesh.geometry.type === 'BufferGeometry';
     const role = lens ? 2 : glass ? 3 : vein ? 4 : coat ? 1 : 0;
-    const density = [7600, 5060, 8600, 1430, 9000][role];
+    const density = [7600, 5060, 8600, 1430, 9000][role] * (compact ? 0.24 : 1);
     const matrix = mesh.matrixWorld;
     const fix = new THREE.Matrix3().getNormalMatrix(matrix);
     const shell = [];

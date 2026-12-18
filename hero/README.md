@@ -1,12 +1,20 @@
-# TRNT BEE desktop hero
+# TRNT BEE interactive homepage
 
 Serve the repository root at `http://127.0.0.1:4173/`. The markup in
 `hero.html` mirrors the homepage section in `index.html`.
 
-`sphere-hero.js` loads the scene only for a viewport at least 768 CSS pixels
-wide with a fine primary pointer and hover support. Other devices and browsers
-without WebGL use `bee-poster.webp`, a frame of the same rendered model.
-There is no pinned scroll distance in that mode.
+Phones, tablets and desktop browsers use the same 3D journey. On touchscreens,
+swipe vertically to move through the site, drag sideways to swing the hive
+or rotate either bee, and hold a finger on the first bee to separate its shell.
+The closing letters accept drags in any direction. Swipe outside the letters
+to return to the profiles. On short screens, tap Project details to read
+the full description alongside the live demo.
+
+`render-profile.js` limits mobile rendering to 760,000 pixels per canvas.
+The compact version uses lighter meshes, fewer particle samples, WebP textures
+and native touch scrolling. The final scene is prepared in stages during idle
+time. Reduced-motion phones and browsers without WebGL use `bee-poster.webp`
+and the original inline portfolio without pinned scroll sections.
 
 ## Animation
 
@@ -53,6 +61,7 @@ From `event/`, with project dependencies and Edge installed, run
 
 ```sh
 node verify-main-hero.mjs
+node verify-mobile-journey.mjs
 node verify-formation.mjs
 node verify-transformation.mjs
 node verify-bee-turn.mjs
@@ -61,6 +70,6 @@ node verify-wordmark.mjs
 node verify-interaction.mjs
 ```
 
-These checks cover desktop layout, the hanging hive, wheel and stage controls,
+These checks cover desktop and mobile layouts, touch gestures, the hanging hive, wheel and stage controls,
 body scatter, intact wings, manual rotation, left-eye alignment, reverse
-scrolling, pause, reduced motion, teardown and desktop-only activation.
+scrolling, pause, reduced motion, teardown and re-entry.

@@ -166,7 +166,7 @@ body.sphere-pointer :is(#fx-ring,#fx-dot,#water-ink-canvas) { visibility:hidden 
   .sh-figures>div { padding-left:9px }
   .sphere-hero .sh-button { padding-left:13px; gap:8px; font-size:13px }
 }
-@media (max-width:767px) and (orientation:portrait), (max-aspect-ratio: 25/29) and (hover:none) {
+@media (max-width:1024px) and (orientation:portrait) {
   .sh-content { grid-template-columns:1fr; grid-template-rows:auto auto 1fr auto; gap:2svh; padding:2svh 5vw 3svh }
   .sh-top { grid-template-columns:1fr auto; gap:1.3svh }
   .sh-brand { font-size:14px; gap:6px }
@@ -185,6 +185,13 @@ body.sphere-pointer :is(#fx-ring,#fx-dot,#water-ink-canvas) { visibility:hidden 
   .sh-motion { width:30px; height:30px }
   .sphere-hero .sh-button { min-height:38px; font-size:12px }
   .sh-button b { width:25px; height:25px }
+  .sh-enabled .sphere-hero { --scene-y:60% }
+  .sh-enabled .sh-content { padding-top:max(2svh,env(safe-area-inset-top)); gap:1.2svh }
+  .sh-enabled .sh-scroll { bottom:max(1.4svh,env(safe-area-inset-bottom)) }
+  .sh-enabled .sh-pitch { padding-bottom:max(7svh,calc(env(safe-area-inset-bottom) + 4svh)) }
+  .sh-enabled .sh-copy h1 { font-size:min(11.5vw,6svh) }
+  .sh-enabled .sh-copy { gap:.9svh }
+  .sh-enabled .sh-brand { white-space:nowrap }
 }
 @media (max-height:599px) and (orientation:landscape) {
   .sh-content { padding:3svh 3vw; gap:1svh }
@@ -203,6 +210,12 @@ body.sphere-pointer :is(#fx-ring,#fx-dot,#water-ink-canvas) { visibility:hidden 
 @media(max-width:359px) { .sh-access { gap:6px } .sh-brand { font-size:12px } .sh-pill a { padding:0 1.5vw } }
 @media(max-height:690px) and (orientation:portrait) { .sh-copy>.sh-label { display:none } }
 @media(hover:none) { .sh-cursor-ring,.sh-cursor-dot { display:none } }
+@media(pointer:coarse) {
+  .sh-enabled .sphere-hero {height:100dvh}
+  .bee-journey.sh-enabled {height:calc(485svh + 100dvh)}
+  .bee-journey.sh-enabled + #studio {margin-top:-100dvh}
+  .sh-enabled .sh-canvas {touch-action:pan-y pinch-zoom}
+}
 .sh-paused * { animation-play-state:paused!important }
 @media(prefers-reduced-motion:reduce) {
   .sphere-hero * { animation:none!important; transition:none!important }

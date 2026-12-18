@@ -1,4 +1,5 @@
 import * as THREE from '../hero/vendor/three.module.js';
+import { compact } from '../hero/render-profile.js';
 
 // Lit in camera space, with a few broad reflections like a strip light in a dark room.
 function metal(dark = false) {
@@ -40,14 +41,23 @@ function network() {
   const root = new THREE.Group(),
     gold = metal(),
     black = metal(true);
-  const path = new THREE.TorusKnotGeometry(1.13, 0.398, 300, 36, 2, 3);
+  const loops = compact ? 144 : 300;
+  const strands = compact ? 18 : 36;
+  const path = new THREE.TorusKnotGeometry(1.13, 0.398, loops, strands, 2, 3);
   root.add(new THREE.Mesh(path, black));
   const pts = path.attributes.position;
-  for (let k = 0; k < 36; k++) {
+  for (let k = 0; k < strands; k++) {
     const strand = [];
-    for (let i = 0; i < 300; i++) strand.push(new THREE.Vector3().fromBufferAttribute(pts, i * 37 + k));
-    const radius = k % 6 === 0 ? 0.035 : 0.013;
-    const line = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(strand, true), 240, radius, 5, true);
+    for (let i = 0; i < loops; i++)
+      strand.push(new THREE.Vector3().fromBufferAttribute(pts, i * (strands + 1) + k));
+    const radius = k % (strands / 6) === 0 ? 0.035 : 0.013;
+    const line = new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3(strand, true),
+      compact ? 120 : 240,
+      radius,
+      5,
+      true,
+    );
     root.add(new THREE.Mesh(line, gold));
   }
   root.rotation.z = -0.32;
@@ -111,7 +121,10 @@ function textile() {
         gl_FragColor=vec4(c*weave,1.);
       }`,
   });
-  const root = new THREE.Mesh(new THREE.PlaneGeometry(2.98, 3.6, 128, 100), fabric);
+  const root = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.98, 3.6, compact ? 64 : 128, compact ? 50 : 100),
+    fabric,
+  );
   root.rotation.set(-0.17, 0.29, -0.49);
   return {
     root,

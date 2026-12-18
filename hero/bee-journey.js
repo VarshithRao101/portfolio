@@ -1,8 +1,9 @@
 import * as THREE from './vendor/three.module.js';
-import { createBee } from './bee-sculpture.js';
+import { compact, mobileRatio } from './render-profile.js';
+import { createBee } from './bee-sculpture.js?v=mobile-1';
 import { createHoneycomb } from './hive-interior.js';
-import { createHiveScene } from './hive-scene.js';
-import { createSwarm, surfaceReveal } from '../portfolio/swarm.js?v=signature-2';
+import { createHiveScene } from './hive-scene.js?v=mobile-1';
+import { createSwarm, surfaceReveal } from '../portfolio/swarm.js?v=mobile-1';
 
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
 const distance = 10;
@@ -24,6 +25,8 @@ export function startJourney(root) {
   const hint = root.querySelector('.sh-hint');
   const copy = [...root.querySelectorAll('.sh-copy,.sh-side,.sh-pitch')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const touch = matchMedia('(pointer: coarse)');
+  const portrait = matchMedia('(orientation: portrait) and (max-width: 1024px)');
   const lifetime = new AbortController();
   const listen = (target, event, handler) =>
     target.addEventListener(event, handler, { signal: lifetime.signal, passive: event === 'scroll' });
@@ -73,7 +76,7 @@ export function startJourney(root) {
     renderer = new THREE.WebGLRenderer({
       canvas,
       alpha: true,
-      antialias: true,
+      antialias: !compact || devicePixelRatio < 1.5,
       powerPreference: 'high-performance',
     });
     const key = new THREE.DirectionalLight(0xffefd8, 2.65);
@@ -87,6 +90,8 @@ export function startJourney(root) {
     dissolve = surfaceReveal(bee.root);
     hive = createHiveScene(scene);
     hive.chamber.add(createHoneycomb(), bee.root, assembly.cloud);
+    // Queue the hidden chamber's programs while the opening hive is loading.
+    if (compact) renderer.compile(scene, camera);
     track.classList.add('sh-enabled');
   } catch (error) {
     console.warn('3D bee unavailable, using a still frame.', error);
@@ -104,14 +109,22 @@ export function startJourney(root) {
   }
 
   function resize() {
+    const rotated = touch.matches && width && width !== root.clientWidth;
     width = root.clientWidth;
     height = root.clientHeight;
     if (!width || !height) return;
+    if (rotated && visible && progress > 0 && progress < 1) {
+      release();
+      const rect = track.getBoundingClientRect();
+      scrollTo({ top: scrollY + rect.top + progress * (rect.height - height), behavior: 'instant' });
+    }
     viewWidth = (frameHeight * width) / height;
     if (renderer) {
       const maxRatio = Math.min(2, Math.sqrt(2600000 / (width * height)));
-      renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, 1.25), maxRatio));
-      renderer.setSize(width, height, false);
+      const ratio = compact
+        ? mobileRatio(width, height)
+        : Math.min(Math.max(devicePixelRatio, 1.25), maxRatio);
+      renderer.setDrawingBufferSize(width, height, ratio);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       stage(progress);
@@ -124,7 +137,10 @@ export function startJourney(root) {
     const zoom = smoothstep(p, 0.787, 0.843);
     const portal = smoothstep(p, 0.93, 0.999);
     root.style.setProperty('--copy-opacity', 1 - fade);
-    root.style.setProperty('--scene-center', lerp(68.5, 50, smoothstep(p, 0.04, 0.24)) + '%');
+    root.style.setProperty(
+      '--scene-center',
+      lerp(portrait.matches ? 50 : 68.5, 50, smoothstep(p, 0.04, 0.24)) + '%',
+    );
     root.style.setProperty('--iris', portal * 78 + 'vmax');
     root.style.setProperty('--nav-opacity', 1 - zoom);
     root.classList.toggle('sh-iris', portal > 0);
@@ -135,13 +151,17 @@ export function startJourney(root) {
     root.classList.toggle('sh-close', zoom === 1);
     root.classList.toggle('sh-flight', canRotate(p));
     const prompt = canSwing(p)
-      ? 'Drag hive · Scroll to drop'
+      ? touch.matches
+        ? 'Drag hive · Swipe up to drop'
+        : 'Drag hive · Scroll to drop'
       : p < 0.206
         ? 'Scroll to drop'
         : p < 0.445
           ? 'Scroll into the hive'
           : canRotate(p)
-            ? 'Move to fly · Drag to rotate'
+            ? touch.matches
+              ? 'Touch to scatter · Drag to rotate'
+              : 'Move to fly · Drag to rotate'
             : 'Scroll into the left eye';
     if (hint.textContent !== prompt) hint.textContent = prompt;
     skip.setAttribute(
@@ -176,6 +196,7 @@ export function startJourney(root) {
       reduce.matches,
       swing.angle,
       camera,
+      portrait.matches,
     );
     const near = p > 0.81 ? 0.00009 : 0.001;
     if (camera.near !== near) {
@@ -195,7 +216,7 @@ export function startJourney(root) {
     const motionScale = 1 - smoothstep(p, 0.755, 0.819);
     const drift = Math.sin(time * 1.94) * 0.051;
     const obj = bee.root;
-    if (!canRotate(p) || drag) activePointer = false;
+    if (!canRotate(p) || (drag && !drag.touch)) activePointer = false;
     const enabled = activePointer && !paused;
     const targetX = (cursorX / width - 0.5) * viewWidth,
       targetY = (0.5 - cursorY / height) * frameHeight;
@@ -212,7 +233,7 @@ export function startJourney(root) {
     const dy = follow.y * steer;
     // Reserve room for the leading antenna and the swept wingtip when
     // flying towards an edge, without shrinking the centered profile.
-    const size = Math.min(viewWidth / (7.1 + 2 * dx * dx), 1.074);
+    const size = Math.min(viewWidth / ((portrait.matches ? 6.92 : 7.1) + 2 * dx * dx), 1.074);
     const manual = dragWeight(p);
     const yaw =
       lerp(rightProfile, leftProfile, turn) +
@@ -256,7 +277,8 @@ export function startJourney(root) {
       uniforms.form.value = form;
       uniforms.opacity.value = 1 - solid;
       uniforms.clock.value = time;
-      uniforms.pixel.value = renderer.getPixelRatio() * Math.min(1.35, Math.max(0.82, height / 790));
+      uniforms.pixel.value =
+        renderer.getPixelRatio() * (compact ? 0.96 : Math.min(1.35, Math.max(0.82, height / 790)));
       uniforms.cursor.value.set(aimX / (viewWidth * 0.5), aimY / 3);
       uniforms.aspect.value = width / height;
       uniforms.power.value = force * 0.81;
@@ -322,7 +344,8 @@ export function startJourney(root) {
   }
 
   function grab(event) {
-    if (!event.isPrimary || event.button !== 0 || (!canSwing(progress) && !canRotate(progress))) return;
+    if (drag || !event.isPrimary || event.button !== 0 || (!canSwing(progress) && !canRotate(progress)))
+      return;
     if (canSwing(progress)) {
       point.set((2 * event.clientX) / width - 1, 1 - (2 * event.clientY) / height);
       ray.setFromCamera(point, camera);
@@ -337,6 +360,7 @@ export function startJourney(root) {
     canvas.setPointerCapture(event.pointerId);
     drag = {
       id: event.pointerId,
+      touch: event.pointerType !== 'mouse',
       type: canSwing(progress) ? 'hive' : 'bee',
       x: event.clientX,
       y: event.clientY,
@@ -358,16 +382,16 @@ export function startJourney(root) {
     start();
   }
   function aim(event) {
-    if (!event.isPrimary || event.pointerType !== 'mouse') return;
+    if (!event.isPrimary || (event.pointerType !== 'mouse' && drag?.id !== event.pointerId)) return;
     cursorX = event.clientX;
     cursorY = event.clientY;
     const control = !!event.target.closest('a,button');
-    activePointer = !control && !drag && canRotate(progress);
+    activePointer = !control && (!drag || drag.touch) && canRotate(progress);
     if (drag && drag.id === event.pointerId) {
-      const dx = (cursorX - drag.x) / height,
+      const dx = (cursorX - drag.x) / (drag.touch ? Math.min(width * 0.85, height) : height),
         dy = (cursorY - drag.y) / height;
       if (drag.type === 'hive') {
-        const reach = Math.min(0.64, viewWidth * 0.053);
+        const reach = Math.min(0.64, viewWidth * (portrait.matches ? 0.086 : 0.053));
         const angle = clamp(drag.angle + dx * 2.24, -reach, reach);
         const elapsed = Math.max(0.016, (event.timeStamp - drag.stamp) * 0.001);
         swing.speed = clamp((angle - swing.angle) / elapsed, -1.4, 1.4);
@@ -379,6 +403,7 @@ export function startJourney(root) {
       }
     }
     start();
+    if (event.pointerType !== 'mouse') return;
     if (!pointerOn) {
       ringX = cursorX;
       ringY = cursorY;
@@ -397,6 +422,9 @@ export function startJourney(root) {
   });
   listen(canvas, 'pointercancel', resetPointer);
   listen(window, 'blur', resetPointer);
+  listen(window, 'resize', () => {
+    if (width !== root.clientWidth) resize();
+  });
   listen(window, 'scroll', start);
   listen(skip, 'click', (event) => {
     if (!renderer) return;
@@ -425,7 +453,9 @@ export function startJourney(root) {
       last = frame = 0;
     } else start();
   });
-  const resizeObserver = new ResizeObserver(resize);
+  const resizeObserver = new ResizeObserver(() => {
+    if (width !== root.clientWidth || height !== root.clientHeight) resize();
+  });
   resizeObserver.observe(root);
   const visibility = new IntersectionObserver(([item]) => {
     visible = item.isIntersecting;

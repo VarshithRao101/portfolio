@@ -1,8 +1,8 @@
 import { setupClosing } from './closing.js?v=signature-2';
-import { buildChapters } from './chapters.js?v=signature-2';
-import { beeOrbit } from './orbit.js';
+import { buildChapters } from './chapters.js?v=mobile-1';
+import { beeOrbit } from './orbit.js?v=mobile-1';
+import { compact, journeyEnabled } from '../hero/render-profile.js';
 
-const desktop = matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)');
 const quiet = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (x) => Math.min(1, Math.max(0, x));
 function ease(value, start, end) {
@@ -15,7 +15,7 @@ async function selectMode() {
   const request = ++generation;
   cleanup?.();
   cleanup = null;
-  if (!desktop.matches) return;
+  if (!journeyEnabled.matches) return;
   const intro = document.getElementById('divisions');
   const track = document.createElement('section');
   track.className = 'ps-track';
@@ -27,6 +27,7 @@ async function selectMode() {
       <canvas class="ps-sky" aria-hidden="true"></canvas>
       <div class="ps-label" aria-hidden="true"><span></span><i></i></div>
       <div class="ps-pages"></div>
+      <div class="ps-letter-zone" aria-hidden="true"></div>
       <div class="ps-bottom">
         <nav aria-label="Portfolio chapters" class="ps-index"></nav>
         <button class="ps-scroll" aria-label="Continue to next scene"><span>Scroll</span> ↓</button>
@@ -65,11 +66,11 @@ async function selectMode() {
   };
 
   try {
-    const { createStage } = await import('./space-stage.js?v=signature-2');
+    const { createStage } = await import('./space-stage.js?v=mobile-1');
     if (request !== generation) return;
     // Leave the original inline site in place if accelerated graphics or
     // project data are unavailable. Keep the prelude and footer in normal flow.
-    scene = createStage($('.ps-sky'), {stage,on,start});
+    scene = createStage($('.ps-sky'), { stage, on, start });
     const chapters = buildChapters(track, pages, undo);
     const { steps, highlights, ip, gallery, total, links } = chapters;
     const closing = setupClosing(chapters, on, start);
@@ -146,7 +147,8 @@ async function selectMode() {
     function go(to) {
       destination = to;
       deadline = performance.now() + 1400;
-      const position = track.getBoundingClientRect().top + scrollY + Math.min(to, total) * screenH;
+      const rect = track.getBoundingClientRect();
+      const position = rect.top + scrollY + Math.min(to, total) * ((rect.height - screenH) / total);
       const top = Math.round(position);
       const lenis = window.TBX?.lenis;
       if (lenis) lenis.scrollTo(top, { duration: 1.12, immediate: quiet.matches });
@@ -223,13 +225,17 @@ async function selectMode() {
       controls.inert = outside;
       controls.style.visibility = outside ? 'hidden' : '';
       stage.dataset.kind = step.kind;
-      if (!prepared && chapter.code >= '04') {
+      if (!prepared && chapter.code >= (compact ? '03' : '04')) {
         prepared = true;
         const prepare = () => {
-          if (!life.signal.aborted) scene.ready();
+          if (life.signal.aborted || scene.ready()) return;
+          schedule();
         };
-        if (window.requestIdleCallback) window.requestIdleCallback(prepare, { timeout: 1400 });
-        else setTimeout(prepare, 60);
+        function schedule() {
+          if (window.requestIdleCallback) window.requestIdleCallback(prepare, { timeout: 1000 });
+          else setTimeout(prepare, 60);
+        }
+        schedule();
       }
       extra.textContent = step.kind === 'research' ? 'Patents and papers ↗' : 'Project gallery ↗';
       stage.dataset.scene = step.headline;
@@ -356,16 +362,29 @@ async function selectMode() {
              rotateX(${y * 2 + exit * 26}deg) scale(${0.85 + 0.15 * enter + exit * 0.13})`;
         }
       }
-      if (!reduce) start();
+      // On a phone let the project demo own the frame budget while reading.
+      // A swipe, resize or tap will repaint the background immediately.
+      if (!reduce && (!compact || cover || kind === 'flight' || kind === 'signature')) start();
     }
     function resize() {
+      const rotated = screenW && screenW !== stage.clientWidth && matchMedia('(pointer: coarse)').matches;
       screenH = stage.clientHeight;
       screenW = stage.clientWidth;
+      if (rotated && active && nowAt > 0) {
+        const rect = track.getBoundingClientRect();
+        const top = scrollY + rect.top + (nowAt / total) * (rect.height - screenH);
+        scrollTo({ top, behavior: 'instant' });
+      }
       window.TBX?.lenis?.resize?.();
       scene.resize();
       start();
     }
     on(stage, 'pointermove', (event) => {
+      if (
+        !event.isPrimary ||
+        (event.pointerType === 'touch' && current?.kind !== 'flight' && current?.kind !== 'signature')
+      )
+        return;
       lastMove = performance.now();
       mouseX = (2 * event.clientX) / screenW - 1;
       mouseY = (2 * event.clientY) / screenH - 1;
@@ -385,7 +404,12 @@ async function selectMode() {
     });
     on(window, 'scroll', start);
     on(document, 'visibilitychange', start);
-    resizeObserver = new ResizeObserver(resize);
+    on(window, 'resize', () => {
+      if (screenW !== stage.clientWidth) resize();
+    });
+    resizeObserver = new ResizeObserver(() => {
+      if (screenW !== stage.clientWidth || screenH !== stage.clientHeight) resize();
+    });
     resizeObserver.observe(stage);
     observer = new IntersectionObserver(([entry]) => {
       active = entry.isIntersecting;
@@ -418,5 +442,5 @@ async function selectMode() {
     restore();
   }
 }
-desktop.addEventListener('change', selectMode);
+journeyEnabled.addEventListener('change', selectMode);
 selectMode();

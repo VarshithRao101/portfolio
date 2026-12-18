@@ -1,3 +1,5 @@
+import { compact } from '../hero/render-profile.js';
+
 // Retain the original interactive nodes. Moving them keeps the running demos,
 // gallery filters, journal, product URLs and character controls wired up.
 export function buildChapters(track, stage, undo) {
@@ -119,6 +121,29 @@ export function buildChapters(track, stage, undo) {
     return { step, view, copy, card, actions, link };
   }
 
+  // Short screens keep the live demo and primary actions in view. Reuse
+  // the existing text for a single, lazily created details sheet.
+  let details;
+  function detailButton(copy, label) {
+    const more = document.createElement('button');
+    more.className = 'ps-details';
+    more.textContent = label + ' ↗';
+    more.setAttribute('aria-haspopup', 'dialog');
+    more.onclick = () => {
+      if (!details) {
+        details = dialog(label);
+        details.classList.add('ps-detail-dialog');
+        details.append(document.createElement('div'));
+      }
+      details.setAttribute('aria-label', label);
+      const text = copy.querySelectorAll('h3,.ps-intro,.ps-desc,.facts,.pillars');
+      details.lastChild.replaceChildren(...Array.from(text, (el) => el.cloneNode(true)));
+      details.showModal();
+      details.scrollTop = 0;
+    };
+    return more;
+  }
+
   const ip = dialog('Patents and papers');
   move($('.ip'), ip);
   const gallery = dialog('Project gallery');
@@ -139,7 +164,7 @@ export function buildChapters(track, stage, undo) {
     if (r.id === 'sih') copy.querySelector('.ps-tag').textContent = r.label;
     const facts = panels[i].querySelector('.facts');
     move(facts, copy);
-    copy.append(actions);
+    copy.append(detailButton(copy, 'Project details'));
     move(panels[i].querySelector('.rnd-viz'), card);
   });
   section('solutions', 'Work');
@@ -193,6 +218,7 @@ export function buildChapters(track, stage, undo) {
     $('.society-grid > p').textContent,
   );
   move($('.pillars'), society.copy);
+  society.copy.append(detailButton(society.copy, 'About the community'));
   move($('.join'), society.copy);
   const video = $('.society-media video');
   const autoplay = video.autoplay;
@@ -235,7 +261,8 @@ export function buildChapters(track, stage, undo) {
       <button data-dir="1"></button>
     </div>
     <button data-dir="1" aria-label="Next profile" class="ps-side">→</button>`;
-  const flight = add(links, false, 'Connect', 'flight', 1.05, 0.978);
+  // Give a flick room to coast while the social links are on screen.
+  const flight = add(links, false, 'Connect', 'flight', compact ? 1.74 : 1.05, compact ? 0.79 : 0.978);
   anchor('connect', flight.stop);
 
   // Keep the inline footer intact for the non-WebGL layout.
@@ -249,9 +276,9 @@ export function buildChapters(track, stage, undo) {
     end.replaceWith(footer);
   });
   footer.setAttribute('aria-label', 'TRNT BEE');
-  add(footer, false, 'TRNT BEE', 'signature', 0.065, 1);
+  add(footer, false, 'TRNT BEE', 'signature', compact ? 0.3 : 0.065, 1);
   const total = cursor;
   anchor('wordmark', total);
-  track.style.height = (total + 1) * 100 + 'svh';
+  track.style.height = 'calc(' + total * 100 + 'svh + var(--stage-height))';
   return { steps, highlights, ip, gallery, total, accounts, links, footer };
 }
