@@ -12,7 +12,9 @@
   <link rel="icon" href="images/brand/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&family=Inter:wght@400..700&display=swap" rel="stylesheet" />
+  <!-- Let the hive start even when the font stylesheet is slow. -->
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&family=Inter:wght@400..700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&family=Inter:wght@400..700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <link rel="stylesheet" href="css/main.css?v=p2" />
   <link rel="stylesheet" href="css/trip.css?v=6" />
@@ -350,6 +352,6 @@
   <script src="js/water-ink.js?v=8"></script>
   <script src="js/header.js?v=2"></script>
   <script type="module" src="portfolio/sequence.js?v=frames-1"></script>
-  <script type="module" src="js/voidfall.js?v=frames-1"></script>
+  <script type="module" src="js/voidfall.js?v=frames-2"></script>
 <script type="module" src="hero/sphere-hero.js?v=frames-1"></script></body>
 </html>

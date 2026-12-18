@@ -81,7 +81,19 @@ function init() {
   function prepare() {
     if (renderer) return;
     setup();
-    load(0).catch(() => cache.delete(chars[0].id));
+    if (started) return;
+    load(0).then(({ root }) => {
+      if (started) return;
+      // Compilation alone leaves mesh and texture uploads for the first draw.
+      // Draw once into the hidden canvas before the character slides in.
+      renderer.setSize(1, 1, false);
+      scene.add(root);
+      try {
+        renderer.render(scene, camera);
+      } finally {
+        scene.remove(root);
+      }
+    }).catch(() => cache.delete(chars[0].id));
   }
   stage.addEventListener('vf-prepare', () => {
     if (window.requestIdleCallback) window.requestIdleCallback(prepare, { timeout: 600 });
