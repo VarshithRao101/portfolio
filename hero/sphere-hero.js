@@ -11,7 +11,7 @@ export function initSphereHero(root) {
     root.classList.toggle('sh-fallback', !journeyEnabled.matches);
     if (!journeyEnabled.matches) return;
     try {
-      const { startJourney } = await import('./bee-journey.js?v=mobile-1');
+      const { startJourney } = await import('./bee-journey.js?v=frames-1');
       if (generation === request) scene = startJourney(root);
     } catch (error) {
       console.warn('Could not start the bee scene.', error);

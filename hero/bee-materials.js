@@ -42,6 +42,7 @@ const eyeFragment = `
   varying vec3 vNormal;
   varying vec3 vView;
   uniform float macro;
+  uniform vec3 iris;
   vec2 hexagon(vec2 p) {
     vec2 scale = vec2(1., 1.73205);
     vec2 a = mod(p + scale*.5,scale) - scale*.5;
@@ -77,7 +78,14 @@ const eyeFragment = `
     float radius=opening*.42;
     c+=vec3(1.,.5,.055)*opening*exp(-abs(dist-radius)*39.);
     c=mix(c,vec3(.037,.036,.035),opening*(1.-smoothstep(radius-.084,radius,dist)));
-    gl_FragColor=vec4(c,1.);
+    // The lens already fills the canvas here. Open it in drawing-buffer
+    // pixels, avoiding a screen-size CSS mask rasterized on every scroll.
+    float alpha=1.;
+    if(iris.z>0.){
+      float d=length(gl_FragCoord.xy-iris.xy)/max(iris.x,iris.y);
+      alpha=smoothstep(max(0.,iris.z-.02),iris.z,d);
+    }
+    gl_FragColor=vec4(c*alpha,alpha);
   }`;
 
 export function beeMaterials() {
@@ -91,7 +99,7 @@ export function beeMaterials() {
     fragmentShader: 'varying vec3 vColor; void main(){ gl_FragColor=vec4(vColor,1.); }',
   });
   const eye = new THREE.ShaderMaterial({
-    uniforms: { macro },
+    uniforms: { macro, iris: { value: new THREE.Vector3() } },
     vertexShader: `
       varying vec3 vNormal;
       varying vec3 vLocal;

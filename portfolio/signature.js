@@ -153,7 +153,7 @@ function contours() {
 
 // Sample by triangle area. A small additional weight on the bevels lets
 // a bright outline resolve slightly before the flat faces fill in.
-function destinations(geometry, count) {
+function* destinations(geometry, count) {
   const { position, normal, part } = geometry.attributes;
   const triangles = [];
   const a = new THREE.Vector3(),
@@ -173,6 +173,7 @@ function destinations(geometry, count) {
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   let index = 0;
   for (let j = 0; j < count; j++) {
+    if (j && j % 24000 === 0) yield;
     while (triangles[index].area < (area * (j + 0.5)) / count) index++;
     const i = triangles[index].i;
     const u = Math.sqrt(rand()),
@@ -189,7 +190,7 @@ function destinations(geometry, count) {
   return new THREE.BufferAttribute(target, 4);
 }
 
-export function createSignature(cloud, uniforms, controls) {
+export function* prepareSignature(cloud, uniforms, controls) {
   const { shapes, width, letters } = contours();
   const geometry = new THREE.ExtrudeGeometry(shapes, {
     depth: 0.075,
@@ -198,6 +199,7 @@ export function createSignature(cloud, uniforms, controls) {
     bevelSegments: 4,
     curveSegments: 18,
   });
+  yield;
   // Index zero belongs to the fixed emblem. Each letter and the points
   // on its surface use the same transform, including the two separate Es.
   const { position } = geometry.attributes;
@@ -207,13 +209,12 @@ export function createSignature(cloud, uniforms, controls) {
       parts[i] = 1 + letters.findIndex((l) => Math.abs(position.getX(i) - l.x) < l.half + 0.035);
   }
   geometry.setAttribute('part', new THREE.BufferAttribute(parts, 1));
+  yield;
+  const target = yield* destinations(geometry, cloud.geometry.attributes.position.count);
+  cloud.geometry.setAttribute('destination', target);
   const drag = letterDrag(controls, letters);
   uniforms.placements = { value: drag.placements };
   cloud.material.defines.PARTS = drag.placements.length;
-  cloud.geometry.setAttribute(
-    'destination',
-    destinations(geometry, cloud.geometry.attributes.position.count),
-  );
   const material = new THREE.ShaderMaterial({
     uniforms,
     defines: { PARTS: drag.placements.length },

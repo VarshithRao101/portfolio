@@ -1,9 +1,9 @@
 import * as THREE from '../hero/vendor/three.module.js';
 import { compact } from '../hero/render-profile.js';
-import { createBee } from '../hero/bee-sculpture.js?v=mobile-1';
-import { createSwarm, surfaceReveal } from './swarm.js?v=mobile-1';
+import { createBee } from '../hero/bee-sculpture.js?v=frames-1';
+import { prepareSwarm, surfaceReveal } from './swarm.js?v=frames-1';
 import { disposeScene } from './objects.js?v=mobile-1';
-import { createSignature } from './signature.js?v=mobile-1';
+import { prepareSignature } from './signature.js?v=frames-1';
 
 const { smoothstep } = THREE.MathUtils;
 
@@ -19,13 +19,21 @@ export function* prepareReturnFlight(controls, renderer) {
   const bee = createBee();
   const yaw = 0.128;
   bee.update(0, 0, 0, 0, 0, yaw);
-  if (compact) yield;
-  const { cloud, mask, uniforms, fit } = createSwarm(bee.root);
-  if (compact) yield;
-  const mark = createSignature(cloud, uniforms, controls);
+  yield;
+  const { cloud, mask, uniforms, fit } = yield* prepareSwarm(bee.root);
+  yield;
+  const mark = yield* prepareSignature(cloud, uniforms, controls);
+  // After the letters settle only the drifting gold flecks are visible.
+  // Keep the full buffer available for a pointer wake or reverse scroll.
+  const flecks = [];
+  const { grains } = cloud.geometry.attributes;
+  for (let i = 0; i < grains.count; i++) {
+    if (grains.getW(i) >= 0.986) flecks.push(i);
+  }
+  const resting = new THREE.Uint32BufferAttribute(flecks, 1);
   scene.add(bee.root, cloud, mark.mesh);
   const dissolve = surfaceReveal(bee.root);
-  if (compact) renderer.compile(scene, camera);
+  renderer.compile(scene, camera);
   function render(renderer, state, aspect, ratio, h) {
     const { t, x, y, pointer, pulse, progress, kind, reduce, seconds, rotation } = state;
     const end = kind === 'signature';
@@ -45,7 +53,8 @@ export function* prepareReturnFlight(controls, renderer) {
     root.scale.setScalar(size);
     root.rotation.set(-0.087, yaw, -0.018);
     root.position.set(-0.055 * size, 0.427 * size, 0);
-    const eye = bee.update(0, 0, 0, 0, dive, yaw);
+    root.visible = form < 0.94;
+    const eye = root.visible && bee.update(0, 0, 0, 0, dive, yaw);
     if (dive > 0) {
       const start = camera.position.z - eye.z;
       const gap = start * Math.pow((0.011 * size) / start, dive);
@@ -53,7 +62,6 @@ export function* prepareReturnFlight(controls, renderer) {
       camera.position.z = eye.z + gap;
     }
     dissolve.value = smoothstep(form, 0.09, 0.94);
-    root.visible = form < 0.94;
     uniforms.elapsed.value = seconds;
     cloud.visible = form > 0 && !(reduce && end);
     mask.visible = seconds < 0.43 && form > 0.65;
@@ -66,7 +74,7 @@ export function* prepareReturnFlight(controls, renderer) {
       -0.018 + form * 0.027 * Math.sin(t * 1.75),
     );
     uniforms.spread.value = Math.sin(cloud.rotation.y) ** 2;
-    if (cloud.visible) fit(aspect, size);
+    if (cloud.visible && seconds < 3) fit(aspect, size);
     uniforms.clock.value = t;
     uniforms.aspect.value = aspect;
     uniforms.cursor.value.set(x, -y);
@@ -78,6 +86,7 @@ export function* prepareReturnFlight(controls, renderer) {
     uniforms.form.value = form;
     camera.updateMatrixWorld();
     mark.update(camera, aspect, state);
+    cloud.geometry.setIndex(seconds > 3 && uniforms.power.value < 0.004 ? resting : null);
     renderer.autoClear = false;
     renderer.clearDepth();
     renderer.render(scene, camera);

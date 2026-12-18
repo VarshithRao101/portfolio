@@ -1,9 +1,10 @@
 import * as THREE from './vendor/three.module.js';
 import { compact, mobileRatio } from './render-profile.js';
-import { createBee } from './bee-sculpture.js?v=mobile-1';
+import { drawingBuffer } from './drawing-buffer.js';
+import { createBee } from './bee-sculpture.js?v=frames-1';
 import { createHoneycomb } from './hive-interior.js';
 import { createHiveScene } from './hive-scene.js?v=mobile-1';
-import { createSwarm, surfaceReveal } from '../portfolio/swarm.js?v=mobile-1';
+import { createAssembly, surfaceReveal } from '../portfolio/swarm.js?v=frames-1';
 
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
 const distance = 10;
@@ -86,7 +87,7 @@ export function startJourney(root) {
     scene.add(key, rim, new THREE.HemisphereLight(0xffeacb, 0xffb34e, 1.1));
     bee = createBee();
     bee.update(0, 0, 0, 0, 0, rightProfile);
-    assembly = createSwarm(bee.root, true);
+    assembly = createAssembly(bee.root);
     dissolve = surfaceReveal(bee.root);
     hive = createHiveScene(scene);
     hive.chamber.add(createHoneycomb(), bee.root, assembly.cloud);
@@ -108,6 +109,17 @@ export function startJourney(root) {
     if (!frame && !destroyed && visible && !document.hidden) frame = requestAnimationFrame(draw);
   }
 
+  const buffer = drawingBuffer(() => {
+    if (!width || !height) return;
+    const maxRatio = Math.min(2, Math.sqrt(2600000 / (width * height)));
+    const ratio = compact
+      ? mobileRatio(width, height)
+      : Math.min(Math.max(devicePixelRatio, 1.25), maxRatio);
+    renderer.setDrawingBufferSize(width, height, ratio);
+    bee.iris.x = canvas.width / 2;
+    bee.iris.y = canvas.height / 2;
+    start();
+  });
   function resize() {
     const rotated = touch.matches && width && width !== root.clientWidth;
     width = root.clientWidth;
@@ -120,11 +132,7 @@ export function startJourney(root) {
     }
     viewWidth = (frameHeight * width) / height;
     if (renderer) {
-      const maxRatio = Math.min(2, Math.sqrt(2600000 / (width * height)));
-      const ratio = compact
-        ? mobileRatio(width, height)
-        : Math.min(Math.max(devicePixelRatio, 1.25), maxRatio);
-      renderer.setDrawingBufferSize(width, height, ratio);
+      buffer.resize(width);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       stage(progress);
@@ -141,7 +149,7 @@ export function startJourney(root) {
       '--scene-center',
       lerp(portrait.matches ? 50 : 68.5, 50, smoothstep(p, 0.04, 0.24)) + '%',
     );
-    root.style.setProperty('--iris', portal * 78 + 'vmax');
+    bee.iris.z = portal * 1.56;
     root.style.setProperty('--nav-opacity', 1 - zoom);
     root.classList.toggle('sh-iris', portal > 0);
     root.classList.toggle('sh-through', portal === 1);
@@ -468,6 +476,7 @@ export function startJourney(root) {
   return {
     destroy() {
       destroyed = true;
+      buffer.dispose();
       cancelAnimationFrame(frame);
       lifetime.abort();
       resizeObserver.disconnect();
@@ -491,7 +500,7 @@ export function startJourney(root) {
         'sh-through',
       );
       for (const el of copy) el.inert = false;
-      for (const prop of ['--copy-opacity', '--scene-center', '--iris', '--nav-opacity'])
+      for (const prop of ['--copy-opacity', '--scene-center', '--nav-opacity'])
         root.style.removeProperty(prop);
       ring.removeAttribute('style');
       dot.removeAttribute('style');

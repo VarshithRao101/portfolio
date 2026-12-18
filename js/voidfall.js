@@ -1,5 +1,5 @@
 /* VoidFall character showcase: all five playable characters, switched with arrows, dots, keys or swipe.
-   Models load only when first shown (and the next one is fetched in the background). */
+   Warm the first character on approach. Only run the draw loop while in view. */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -45,6 +45,8 @@ function init() {
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
+    const ratio = renderer.getPixelRatio();
+    if (canvas.width === Math.floor(w * ratio) && canvas.height === Math.floor(h * ratio) && camera.aspect === w / h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   }
 
@@ -66,9 +68,25 @@ function init() {
         res({ root, mixer });
       }, undefined, rej);
     });
-    cache.set(c.id, p);
-    return p;
+    // Compile with the actual lights and skinning before the first draw.
+    // The scene may still be hidden, so don't depend on a nonzero CSS size.
+    const ready = p.then(async model => {
+      await renderer.compileAsync(model.root, camera, scene);
+      return model;
+    });
+    cache.set(c.id, ready);
+    return ready;
   }
+
+  function prepare() {
+    if (renderer) return;
+    setup();
+    load(0).catch(() => cache.delete(chars[0].id));
+  }
+  stage.addEventListener('vf-prepare', () => {
+    if (window.requestIdleCallback) window.requestIdleCallback(prepare, { timeout: 600 });
+    else setTimeout(prepare, 60);
+  }, { once: true });
 
   function show(i, dir = 1) {
     index = (i + chars.length) % chars.length;
@@ -129,9 +147,10 @@ function init() {
   });
 
   new IntersectionObserver(([en]) => {
-    visible = en.isIntersecting;
+    // The loader paints the panel background before its chapter is active.
+    visible = en.isIntersecting && !stage.closest('.ps-project:not(.ps-visible)');
     cancelAnimationFrame(frame);
-    if (visible && !started) { started = true; setup(); show(0); }
+    if (visible && !started) { started = true; prepare(); show(0); }
     if (visible && started) { resize(); clock.start(); loop(); }
   }, { rootMargin: '200px' }).observe(stage);
 }

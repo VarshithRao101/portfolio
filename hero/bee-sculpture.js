@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import { makeWing } from './bee-wing.js';
-import { beeMaterials } from './bee-materials.js';
+import { beeMaterials } from './bee-materials.js?v=frames-1';
 import { compact } from './render-profile.js';
 
 const V = THREE.Vector3;
@@ -34,7 +34,17 @@ function cells(detail) {
   return points.values();
 }
 
+// Both bees have the same shell and hair, but different poses, materials and
+// WebGL contexts. Share the immutable vertex data while the first bee lives.
+const coats = new Map();
 function buildCoat(type, radii) {
+  const geo = new THREE.BufferGeometry();
+  const cached = coats.get(type);
+  if (cached) {
+    for (const [name, attr] of Object.entries(cached))
+      geo.setAttribute(name, new THREE.BufferAttribute(attr.array, attr.itemSize));
+    return geo;
+  }
   const tail = type === 'tail',
     head = type === 'head';
   const detail = tail ? 4 : head ? 2 : 3;
@@ -113,7 +123,6 @@ function buildCoat(type, radii) {
       }
     }
   }
-  const geo = new THREE.BufferGeometry();
   for (const [name, values, size] of [
     ['position', positions, 3],
     ['normal', normals, 3],
@@ -122,6 +131,8 @@ function buildCoat(type, radii) {
   ]) {
     geo.setAttribute(name, new THREE.Float32BufferAttribute(values, size));
   }
+  coats.set(type, geo.attributes);
+  geo.addEventListener('dispose', () => coats.delete(type));
   return geo;
 }
 
@@ -369,5 +380,5 @@ export function createBee() {
     eyePoint.set(0, 0, 1);
     return leftEye.localToWorld(eyePoint);
   }
-  return { root, update };
+  return { root, update, iris: m.eye.uniforms.iris.value };
 }

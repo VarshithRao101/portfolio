@@ -1,8 +1,9 @@
 import * as THREE from '../hero/vendor/three.module.js';
 
-import { prepareReturnFlight } from './return-flight.js?v=mobile-1';
+import { prepareReturnFlight } from './return-flight.js?v=frames-1';
 import { openers, disposeScene } from './objects.js?v=mobile-1';
 import { compact, mobileRatio } from '../hero/render-profile.js';
+import { drawingBuffer } from '../hero/drawing-buffer.js';
 
 const { lerp, smoothstep } = THREE.MathUtils;
 const width = 2.76,
@@ -214,6 +215,23 @@ export function createStage(canvas, controls) {
   if (compact) renderer.compile(scene, camera);
   const models = new Map([['01', { root: mesh }]]);
   let current, flight;
+  function addOpener(code) {
+    const model = openers[code]();
+    model.root.visible = false;
+    display.add(model.root);
+    models.set(code, model);
+    return model;
+  }
+  function prepareNext(code) {
+    const next = { '01': '02', '02': '03', '03': '04' }[code];
+    if (!next || models.has(next)) return;
+    const prepare = () => {
+      if (disposed || models.has(next)) return;
+      renderer.compile(addOpener(next).root, camera, scene);
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(prepare, { timeout: 900 });
+    else setTimeout(prepare, 80);
+  }
   const preparation = prepareReturnFlight(controls, renderer);
   // Progress one step per idle slot, or finish immediately for a direct link.
   function ready() {
@@ -223,16 +241,21 @@ export function createStage(canvas, controls) {
   const pin = new THREE.Vector3();
   const label = { x: 0, y: 0, alpha: 0 };
   let w, h, aspect;
+  const buffer = drawingBuffer(() => {
+    if (!w || !h) return;
+    uniforms.pixel.value = compact
+      ? mobileRatio(w, h)
+      : Math.min(devicePixelRatio, 1.65, Math.sqrt(2500000 / (w * h)));
+    renderer.setDrawingBufferSize(w, h, uniforms.pixel.value);
+    controls.start();
+  });
   function resize() {
     w = canvas.clientWidth;
     h = canvas.clientHeight;
     if (!w || !h) return;
     camera.aspect = aspect = w / h;
     camera.updateProjectionMatrix();
-    uniforms.pixel.value = compact
-      ? mobileRatio(w, h)
-      : Math.min(devicePixelRatio, 1.65, Math.sqrt(2500000 / (w * h)));
-    renderer.setDrawingBufferSize(w, h, uniforms.pixel.value);
+    buffer.resize(w);
   }
 
   function paint(state) {
@@ -245,14 +268,11 @@ export function createStage(canvas, controls) {
     display.visible = cover && progress < (reduce ? 0.5 : 0.665);
     label.alpha = 0;
     if (display.visible) {
-      if (!models.has(code)) {
-        const obj = openers[code]();
-        display.add(obj.root);
-        models.set(code, obj);
-      }
+      if (!models.has(code)) addOpener(code);
       if (current !== code) {
         for (const [key, model] of models) model.root.visible = key === code;
         current = code;
+        prepareNext(code);
       }
       if (code === '01') update(code, t);
       models.get(code).tick?.(t);
@@ -295,6 +315,7 @@ export function createStage(canvas, controls) {
   }
   function dispose() {
     disposed = true;
+    buffer.dispose();
     preparation.return();
     texture.dispose();
     stamp.dispose();

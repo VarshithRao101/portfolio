@@ -66,7 +66,7 @@ async function selectMode() {
   };
 
   try {
-    const { createStage } = await import('./space-stage.js?v=mobile-1');
+    const { createStage } = await import('./space-stage.js?v=frames-1');
     if (request !== generation) return;
     // Leave the original inline site in place if accelerated graphics or
     // project data are unavailable. Keep the prelude and footer in normal flow.
@@ -225,6 +225,9 @@ async function selectMode() {
       controls.inert = outside;
       controls.style.visibility = outside ? 'hidden' : '';
       stage.dataset.kind = step.kind;
+      // The character canvas is display:none until its own scene on phones.
+      // Give the model and shaders the earlier Work exhibits to load.
+      if (chapter.id === 'solutions') $('#vf-stage')?.dispatchEvent(new Event('vf-prepare'));
       if (!prepared && chapter.code >= (compact ? '03' : '04')) {
         prepared = true;
         const prepare = () => {

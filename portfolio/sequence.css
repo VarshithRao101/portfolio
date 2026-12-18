@@ -288,6 +288,20 @@ html.fx-ring-on body.ps-outside:has(.ps-stage[data-pick]) .fx-dot {display:none}
   .ps-profiles {width:94%}
 }
 
+/* Rasterize the space background and media surfaces under the opening
+   loader. Keep the track, sticky stage and their observers in place. */
+@media(max-width:767px), (pointer:coarse) {
+  .is-loading .ps-stage :is(.ps-space,.ps-grid,.ps-community,.ps-voidfall) {
+    position:fixed;
+    display:grid;
+    visibility:visible;
+    opacity:.1;
+    transform:none;
+    pointer-events:none;
+  }
+  .ps-community .ps-card video {filter:none;box-shadow:none}
+  .ps-voidfall .vf-info {text-shadow:none}
+}
 /* The track uses stable scroll distances while the stage fills the space
    left by the browser toolbar. Only the band over the letters owns a
    vertical drag. A swipe above or below it can always leave the finale. */

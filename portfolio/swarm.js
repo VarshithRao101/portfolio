@@ -3,7 +3,7 @@ import { compact } from '../hero/render-profile.js';
 
 // Sample the *surfaces* of the original articulated bee. Vertex sampling
 // would overpopulate the tips of its hairs and leave the wing membranes bare.
-function samples(root, depth) {
+function* samples(root, depth, incremental) {
   let seed = 9527;
   const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   const points = [],
@@ -20,12 +20,22 @@ function samples(root, depth) {
     nb = a.clone(),
     nc = a.clone();
   root.updateMatrixWorld(true);
+  const meshes = [];
   root.traverse((mesh) => {
-    if (!mesh.isMesh || mesh.material.wireframe) return;
+    if (mesh.isMesh && !mesh.material.wireframe) meshes.push(mesh);
+  });
+  // Keep the same order and random sequence across idle slots. An immediate
+  // jump can still drain the generator synchronously before the next draw.
+  let deadline = performance.now() + 5;
+  for (const mesh of meshes) {
+    if (incremental && performance.now() >= deadline) {
+      yield;
+      deadline = performance.now() + 5;
+    }
     const { index, attributes } = mesh.geometry;
     const { position, normal, coat } = attributes;
     const material = mesh.material;
-    if (!normal || mesh.geometry.type === 'IcosahedronGeometry') return;
+    if (!normal || mesh.geometry.type === 'IcosahedronGeometry') continue;
     const lens = !!material.uniforms?.macro;
     const glass = material.isShaderMaterial && material.transparent;
     const gold = material.color?.getHex() === 0xe89719;
@@ -71,7 +81,7 @@ function samples(root, depth) {
       }
     }
     if (shell.length) depth.push(new Float32Array(shell));
-  });
+  }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
@@ -105,7 +115,11 @@ export function surfaceReveal(root) {
   return dissolve;
 }
 
-export function createSwarm(root, assembling = false) {
+export function createAssembly(root) {
+  return prepareSwarm(root, true).next().value;
+}
+
+export function* prepareSwarm(root, assembling = false) {
   const uniforms = {
     clock: { value: 0 },
     cursor: { value: new THREE.Vector2(9, 9) },
@@ -140,13 +154,6 @@ export function createSwarm(root, assembling = false) {
         bool wing=kind>2.5;
         vec3 pos=position;
         #ifndef ENTRY
-        // Once polished, only the drifting flecks and points near the
-        // moving cursor need work. The rest are the solid metal surface.
-        if(elapsed>3. && power<.004 && f<.986){
-          gl_Position=vec4(2.,2.,2.,1.);
-          gl_PointSize=1.;
-          return;
-        }
         if(wing){
           // Pivot about the two real wing roots, opening the wings when
           // the viewer looks along the body, as in the opening flight.
@@ -263,7 +270,8 @@ export function createSwarm(root, assembling = false) {
       }`,
   });
   const depth = [];
-  const cloud = new THREE.Points(samples(root, depth), material);
+  const geometry = yield* samples(root, depth, !assembling);
+  const cloud = new THREE.Points(geometry, material);
   const skin = new THREE.BufferGeometry();
   const array = new Float32Array(depth.reduce((sum, part) => sum + part.length, 0));
   let start = 0;

@@ -13,14 +13,16 @@
   background:#0a0a0a;
   font:400 15px/1.5 Geist,Arial,sans-serif;
 }
-.bee-journey.sh-enabled { height:585vh; height:585svh; }
+:root { --sh-travel:485svh }
+.bee-journey.sh-enabled { height:585vh; height:calc(var(--sh-travel) + 100svh); }
 .sh-enabled .sphere-hero { position:sticky; top:0; z-index:3 }
 /* Overlap one screen so the real studio is visible through the last lens. */
 .bee-journey.sh-enabled + #studio { margin-top:-100svh }
 .sphere-hero.sh-iris {
-  mask-image:radial-gradient(circle at center,transparent max(0px,var(--iris) - 1vmax),#000 var(--iris));
+  background:transparent;
   pointer-events:none;
 }
+.sphere-hero.sh-iris::before {visibility:hidden}
 .sphere-hero.sh-through { visibility:hidden }
 .sphere-hero * { box-sizing:border-box }
 .sphere-hero :is(h1,p,nav) { margin:0; padding:0 }
@@ -212,9 +214,26 @@ body.sphere-pointer :is(#fx-ring,#fx-dot,#water-ink-canvas) { visibility:hidden 
 @media(hover:none) { .sh-cursor-ring,.sh-cursor-dot { display:none } }
 @media(pointer:coarse) {
   .sh-enabled .sphere-hero {height:100dvh}
-  .bee-journey.sh-enabled {height:calc(485svh + 100dvh)}
+  .bee-journey.sh-enabled {height:calc(var(--sh-travel) + 100dvh)}
   .bee-journey.sh-enabled + #studio {margin-top:-100dvh}
   .sh-enabled .sh-canvas {touch-action:pan-y pinch-zoom}
+}
+/* Give the browser a first paint of the tile layers behind the loader.
+   Only move the contents. The section stays in place so its entrance
+   observer and scroll anchors still wait for the real eye transition. */
+@media(max-width:767px), (pointer:coarse) {
+  .is-loading .bee-journey + #studio {overflow:visible}
+  .is-loading .bee-journey + #studio .m-stage {
+    translate:0 -100svh;
+    opacity:.1;
+    pointer-events:none;
+  }
+  .is-loading .bee-journey.sh-enabled + #studio .m-stage {translate:0 calc(-1 * var(--sh-travel))}
+  .is-loading #studio .m-grid {translate:0 -32svh}
+  .is-loading #studio :is(.m-col,.m-acts>*) {opacity:1}
+  .is-loading #studio .ln>span {transform:none}
+  #studio .m-h1 .hl {filter:none}
+  #studio .m-cta :is(.pill,.ring) {box-shadow:none}
 }
 .sh-paused * { animation-play-state:paused!important }
 @media(prefers-reduced-motion:reduce) {
