@@ -56,7 +56,8 @@
   }
 
   function header() {
-    const navLinks = `<a href="index.html#shop">Shop all</a>${cats.map(c => `<a href="index.html?cat=${encodeURIComponent(c)}#shop">${esc(c)}</a>`).join('')}`;
+    const categoriesLink = cats.length ? `<a href="${page === 'home' ? '' : 'index.html'}#categories">Categories</a>` : '';
+    const navLinks = `<a href="index.html#shop">Shop all</a>${categoriesLink}${cats.map(c => `<a href="index.html?cat=${encodeURIComponent(c)}#shop">${esc(c)}</a>`).join('')}`;
     document.body.insertAdjacentHTML('afterbegin', `
       ${S.announcement ? `<div class="announce">${esc(S.announcement)} <a href="index.html#signup">Join the list</a></div>` : ''}
       <header class="header">
@@ -188,10 +189,39 @@
   }
 
   /* =================== HOME =================== */
+  function renderCategories() {
+    if (!cats.length) return;
+    const grid = $('#categories .category-grid');
+    const photo = path => path ? `<img src="${esc(src(path))}" alt="" loading="lazy">` : '<i class="bee"></i>';
+    const label = (name, subtitle) => `
+      <span class="category-label"><small>${esc(subtitle)}</small>${esc(name)}</span>
+      <span class="category-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>`;
+
+    // While there's only one category, feature the two Collection 01 prints alongside it.
+    const prints = ['still-here-olive', 'still-here-brown'].map(byId);
+    const featured = cats.length === 1 && prints.every(p => p?.images?.[1]);
+    grid.classList.toggle('with-prints', featured);
+    grid.innerHTML = cats.map(cat => {
+      const items = S.products.filter(p => p.category === cat);
+      const cover = featured ? photo(prints[1].images[1]) + photo(prints[0].images[0]) : photo(items[0].images?.[0]);
+      return `<a class="category-tile reveal" href="?cat=${encodeURIComponent(cat)}#shop" data-cat="${esc(cat)}">
+        <span class="category-cover">${cover}</span>
+        ${label(cat, items.length === 1 ? '1 piece' : items.length + ' pieces')}
+      </a>`;
+    }).join('');
+    if (featured) grid.insertAdjacentHTML('beforeend', prints.map(p => `
+      <a class="category-tile category-print reveal" href="product.html?id=${encodeURIComponent(p.id)}">
+        <span class="category-cover">${photo(p.images[1])}</span>
+        ${label(p.color, p.name.split(' — ')[0])}
+      </a>`).join(''));
+    $('#categories').hidden = false;
+  }
+
   function home() {
+    renderCategories();
     const params = new URLSearchParams(location.search);
     let cat = params.get('cat') || 'All', sort = 'featured', q = '';
-    $('#chips').innerHTML = ['All', ...cats].map(c => `<button class="chip${c === cat ? ' on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+    $('#chips').innerHTML = ['All', ...cats].map(c => `<button class="chip${c === cat ? ' on' : ''}" aria-pressed="${c === cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
     function draw() {
       let list = S.products.filter(p => (cat === 'All' || p.category === cat) && (!q || (p.name + ' ' + p.category + ' ' + (p.desc || '')).toLowerCase().includes(q)));
       const rank = p => ({ available: 0, preorder: 1, 'coming-soon': 2, 'sold-out': 3 }[p.status] ?? 4);
@@ -205,15 +235,32 @@
         : `<p class="empty-state">Nothing matches that. <button class="chip" data-reset>Clear filters</button></p>`;
       reveals();
     }
-    $('#chips').addEventListener('click', e => {
-      const b = e.target.closest('[data-cat]'); if (!b) return;
-      cat = b.dataset.cat; $$('.chip', $('#chips')).forEach(x => x.classList.toggle('on', x === b));
+    function selectCategory(value, resetSearch = false) {
+      cat = value;
+      if (resetSearch) { q = ''; $('#q').value = ''; $('#searchbar').classList.remove('open'); }
+      $$('#chips .chip').forEach(chip => {
+        const active = chip.dataset.cat === cat;
+        chip.classList.toggle('on', active);
+        chip.setAttribute('aria-pressed', active);
+      });
       history.replaceState(null, '', cat === 'All' ? location.pathname + '#shop' : `?cat=${encodeURIComponent(cat)}#shop`);
       draw();
+    }
+    $('#chips').addEventListener('click', e => {
+      const chip = e.target.closest('[data-cat]');
+      if (chip) selectCategory(chip.dataset.cat);
+    });
+    $('#categories').addEventListener('click', e => {
+      const link = e.target.closest('[data-cat]');
+      if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      selectCategory(link.dataset.cat, true);
+      $('#shop h2').focus({ preventScroll: true });
+      $('#shop').scrollIntoView();
     });
     $('#sort').addEventListener('change', e => { sort = e.target.value; draw(); });
     document.addEventListener('click', e => {
-      if (e.target.closest('[data-reset]')) { cat = 'All'; q = ''; $('#q').value = ''; $$('.chip', $('#chips')).forEach(x => x.classList.toggle('on', x.dataset.cat === 'All')); draw(); }
+      if (e.target.closest('[data-reset]')) selectCategory('All', true);
       if (e.target.closest('[data-search]')) { const sb = $('#searchbar'); sb.classList.toggle('open'); if (sb.classList.contains('open')) { $('#q').focus(); } else { q = ''; $('#q').value = ''; draw(); } }
     });
     $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); draw(); if (q) $('#shop').scrollIntoView({ block: 'start' }); });
