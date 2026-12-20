@@ -28,6 +28,12 @@ window.STORE = {
     tags: ['#BEE', '#StillHereFurtherNow', '#Collection01', '#StreetwearIndia']
   },
 
+  // Preview cards become shoppable when a product uses the same category name.
+  upcoming: [
+    { name: 'Hoodies', image: 'images/mosaic/hoodie-concrete.webp', theme: 'ink' },
+    { name: 'Accessories', image: 'images/mosaic/bee-ink.webp', theme: 'honey' }
+  ],
+
   products: [
     {
       id: 'still-here-olive',

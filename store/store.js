@@ -1,4 +1,4 @@
-/* TRNT BEE Store — one script for every store page (home, product, checkout).
+/* TRNT BEE Store — one script for every store page.
    The bag is kept in localStorage under 'tb_cart' so the main site shows the same count. */
 (function () {
   const S = window.STORE;
@@ -33,7 +33,9 @@
   };
 
   /* ---------- shared pieces ---------- */
-  const cats = [...new Set(S.products.map(p => p.category))];
+  const cats = [...new Set(S.products.map(p => p.category).filter(Boolean))];
+  const categoryUrl = cat => `categories.html?cat=${encodeURIComponent(cat)}`;
+  const countLabel = n => `${n} item${n === 1 ? '' : 's'}`;
   function priceHtml(p) {
     if (p.price == null) return `<span class="price tba">${p.status === 'coming-soon' ? 'Coming soon' : 'Price soon'}</span>`;
     return `<span class="price">${money(p.price)}${p.compareAt ? `<s>${money(p.compareAt)}</s>` : ''}</span>`;
@@ -56,8 +58,8 @@
   }
 
   function header() {
-    const categoriesLink = cats.length ? `<a href="${page === 'home' ? '' : 'index.html'}#categories">Categories</a>` : '';
-    const navLinks = `<a href="index.html#shop">Shop all</a>${categoriesLink}${cats.map(c => `<a href="index.html?cat=${encodeURIComponent(c)}#shop">${esc(c)}</a>`).join('')}`;
+    const navLinks = `<a href="index.html#shop">Shop all</a>
+      <a href="categories.html"${page === 'categories' ? ' aria-current="page"' : ''}>Categories</a>`;
     document.body.insertAdjacentHTML('afterbegin', `
       ${S.announcement ? `<div class="announce">${esc(S.announcement)} <a href="index.html#signup">Join the list</a></div>` : ''}
       <header class="header">
@@ -95,7 +97,7 @@
         <div class="wrap">
           <div class="f-grid">
             <div class="f-brand"><a class="logo" href="index.html"><i class="bee"></i>TRNT BEE</a><p>Merch from TRNT BEE, a student-run studio. Small runs, designed by us.</p></div>
-            <div><h4>Shop</h4><ul><li><a href="index.html#shop">All products</a></li>${cats.map(c => `<li><a href="index.html?cat=${encodeURIComponent(c)}#shop">${esc(c)}</a></li>`).join('')}</ul></div>
+            <div><h4>Shop</h4><ul><li><a href="index.html#shop">All products</a></li><li><a href="categories.html">Categories</a></li>${cats.map(c => `<li><a href="${categoryUrl(c)}">${esc(c)}</a></li>`).join('')}</ul></div>
             <div><h4>Help</h4><ul><li><a href="index.html#help">Shipping</a></li><li><a href="index.html#help">Returns</a></li><li><a href="mailto:${S.orderEmail}">Contact us</a></li></ul></div>
             <div><h4>TRNT BEE</h4><ul><li><a href="../index.html">Main site</a></li><li><a href="https://www.instagram.com/beesociety101" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://youtube.com/@beesociety-d6y" target="_blank" rel="noopener">YouTube</a></li></ul></div>
           </div>
@@ -165,8 +167,9 @@
   });
 
   function card(p) {
+    const showBadge = !(page === 'categories' && p.status === 'coming-soon' && p.price == null);
     return `<article class="p-card reveal">
-      <a class="p-media" href="product.html?id=${encodeURIComponent(p.id)}">${badgeHtml(p)}${mediaHtml(p)}
+      <a class="p-media" href="product.html?id=${encodeURIComponent(p.id)}">${showBadge ? badgeHtml(p) : ''}${mediaHtml(p)}
         ${canBuy(p) && !(p.sizes && p.sizes.length > 1) ? `<button class="p-quick" data-quick="${esc(p.id)}">Add to bag</button>` : ''}</a>
       <a class="p-info" href="product.html?id=${encodeURIComponent(p.id)}"><div><h3>${esc(p.name)}</h3>${p.color ? `<span class="colour"><i style="background:${swatch(p.color)}"></i>${esc(p.color)}</span>` : `<span class="cat">${esc(p.category)}</span>`}</div>${priceHtml(p)}</a>
     </article>`;
@@ -188,47 +191,96 @@
     els.forEach(e => io.observe(e));
   }
 
-  /* =================== HOME =================== */
-  function renderCategories() {
-    if (!cats.length) return;
-    const grid = $('#categories .category-grid');
-    const photo = path => path ? `<img src="${esc(src(path))}" alt="" loading="lazy">` : '<i class="bee"></i>';
-    const label = (name, subtitle) => `
-      <span class="category-label"><small>${esc(subtitle)}</small>${esc(name)}</span>
-      <span class="category-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>`;
-
-    // While there's only one category, feature the two Collection 01 prints alongside it.
-    const prints = ['still-here-olive', 'still-here-brown'].map(byId);
-    const featured = cats.length === 1 && prints.every(p => p?.images?.[1]);
-    grid.classList.toggle('with-prints', featured);
-    grid.innerHTML = cats.map(cat => {
-      const items = S.products.filter(p => p.category === cat);
-      const cover = featured ? photo(prints[1].images[1]) + photo(prints[0].images[0]) : photo(items[0].images?.[0]);
-      return `<a class="category-tile reveal" href="?cat=${encodeURIComponent(cat)}#shop" data-cat="${esc(cat)}">
-        <span class="category-cover">${cover}</span>
-        ${label(cat, items.length === 1 ? '1 piece' : items.length + ' pieces')}
-      </a>`;
-    }).join('');
-    if (featured) grid.insertAdjacentHTML('beforeend', prints.map(p => `
-      <a class="category-tile category-print reveal" href="product.html?id=${encodeURIComponent(p.id)}">
-        <span class="category-cover">${photo(p.images[1])}</span>
-        ${label(p.color, p.name.split(' — ')[0])}
-      </a>`).join(''));
-    $('#categories').hidden = false;
+  /* =================== CATEGORIES =================== */
+  function sortProducts(list, sort) {
+    const rank = p => ({ available: 0, preorder: 1, 'coming-soon': 2, 'sold-out': 3 }[p.status] ?? 4);
+    if (sort === 'low') return list.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+    if (sort === 'high') return list.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
+    return list.sort((a, b) => rank(a) - rank(b));
   }
 
+  function renderCategories(selected) {
+    const stack = $('.category-stack');
+    const upcoming = S.upcoming || [];
+    const names = [...new Set([...cats, ...upcoming.map(c => c.name)])];
+    if (!names.length) {
+      stack.innerHTML = '<p class="empty-state">No categories yet.</p>';
+      return;
+    }
+    const active = names.includes(selected) ? selected : names[0];
+    stack.innerHTML = names.map((cat, i) => {
+      const items = S.products.filter(p => p.category === cat);
+      const preview = upcoming.find(c => c.name === cat);
+      const live = items.length > 0;
+      const photos = live ? items.filter(p => p.images?.[0]).slice(0, 2).map((p, j) => p.images[j] || p.images[0]) : [preview.image];
+      const url = live ? categoryUrl(cat) : notifyLink({ name: cat });
+      const expanded = cat === active;
+      return `<article class="stack-card reveal" data-theme="${live ? 'paper' : esc(preview.theme)}">
+        <div class="stack-art" aria-hidden="true">${photos.length
+          ? photos.map(path => `<img src="${esc(src(path))}" loading="lazy" alt="">`).join('')
+          : '<i class="bee"></i>'}</div>
+        <button class="stack-toggle" type="button" aria-expanded="${expanded}" aria-controls="stack-panel-${i}">
+          <span class="stack-index" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+          <span class="stack-name">${esc(cat)}</span>
+          <span class="stack-status">${live ? countLabel(items.length) : 'Coming soon'}</span>
+          <span class="stack-plus" aria-hidden="true"></span>
+        </button>
+        <div class="stack-panel" id="stack-panel-${i}" ${expanded ? '' : 'hidden'}>
+          <a class="btn btn-ink" href="${esc(url)}">${live ? 'Browse' : 'Notify me'}<span class="sr">${live ? ' ' : ' about '}${esc(cat)}</span>
+            <i class="fa-solid ${live ? 'fa-arrow-right' : 'fa-bell'}" aria-hidden="true"></i>
+          </a>
+        </div>
+      </article>`;
+    }).join('');
+    stack.addEventListener('click', e => {
+      const target = e.target.closest('.stack-toggle');
+      if (!target) return;
+      $$('.stack-toggle', stack).forEach(button => {
+        const open = button === target && button.getAttribute('aria-expanded') !== 'true';
+        button.setAttribute('aria-expanded', open);
+        button.nextElementSibling.hidden = !open;
+      });
+    });
+    if (page === 'home') $('#categories').hidden = false;
+  }
+
+  function categories() {
+    const cat = new URLSearchParams(location.search).get('cat');
+    if (!cats.includes(cat)) {
+      if (cat && !S.upcoming?.some(c => c.name === cat)) $('#directory .category-stack').insertAdjacentHTML('beforebegin',
+        '<p class="muted">That category is unavailable. Browse the current selection below.</p>');
+      renderCategories(cat);
+      reveals();
+      return;
+    }
+
+    const items = S.products.filter(p => p.category === cat);
+    document.title = `${cat} — TRNT BEE Store`;
+    $('#directory').hidden = true;
+    $('#listing').hidden = false;
+    $('#category-name').textContent = cat;
+    $('#n').textContent = countLabel(items.length);
+    $('#siblings').innerHTML = cats.filter(c => c !== cat).map(c =>
+      `<a href="${categoryUrl(c)}">${esc(c)} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>`).join('');
+    function draw() {
+      const sorted = sortProducts([...items], $('#sort').value);
+      $('#grid').innerHTML = sorted.map(card).join('');
+      reveals();
+    }
+    $('#sort').addEventListener('change', draw);
+    draw();
+  }
+
+  /* =================== HOME =================== */
   function home() {
     renderCategories();
     const params = new URLSearchParams(location.search);
     let cat = params.get('cat') || 'All', sort = 'featured', q = '';
     $('#chips').innerHTML = ['All', ...cats].map(c => `<button class="chip${c === cat ? ' on' : ''}" aria-pressed="${c === cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
     function draw() {
-      let list = S.products.filter(p => (cat === 'All' || p.category === cat) && (!q || (p.name + ' ' + p.category + ' ' + (p.desc || '')).toLowerCase().includes(q)));
-      const rank = p => ({ available: 0, preorder: 1, 'coming-soon': 2, 'sold-out': 3 }[p.status] ?? 4);
-      if (sort === 'featured') list.sort((a, b) => rank(a) - rank(b));
-      if (sort === 'low') list.sort((a, b) => (a.price ?? 1e9) - (b.price ?? 1e9));
-      if (sort === 'high') list.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
-      $('#n').textContent = `${list.length} item${list.length === 1 ? '' : 's'}`;
+      const list = S.products.filter(p => (cat === 'All' || p.category === cat) && (!q || (p.name + ' ' + p.category + ' ' + (p.desc || '')).toLowerCase().includes(q)));
+      sortProducts(list, sort);
+      $('#n').textContent = countLabel(list.length);
       $('#grid').classList.toggle('few', list.length <= 2);
       $('#grid').innerHTML = list.length
         ? list.map(card).join('') + (cat === 'All' && !q ? `<div class="p-more reveal"><div><b>More drops coming</b>New pieces land here first.</div></div>` : '')
@@ -249,14 +301,6 @@
     $('#chips').addEventListener('click', e => {
       const chip = e.target.closest('[data-cat]');
       if (chip) selectCategory(chip.dataset.cat);
-    });
-    $('#categories').addEventListener('click', e => {
-      const link = e.target.closest('[data-cat]');
-      if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-      e.preventDefault();
-      selectCategory(link.dataset.cat, true);
-      $('#shop h2').focus({ preventScroll: true });
-      $('#shop').scrollIntoView();
     });
     $('#sort').addEventListener('change', e => { sort = e.target.value; draw(); });
     document.addEventListener('click', e => {
@@ -286,7 +330,7 @@
     const sibs = S.products.filter(x => x.category === p.category && x.color);
     const imgs = p.images || [];
     root.innerHTML = `
-      <nav class="crumbs"><a href="index.html">Store</a><span>/</span><a href="index.html?cat=${encodeURIComponent(p.category)}#shop">${esc(p.category)}</a><span>/</span><span>${esc(p.name)}</span></nav>
+      <nav class="crumbs"><a href="index.html">Store</a><span>/</span><a href="${categoryUrl(p.category)}">${esc(p.category)}</a><span>/</span><span>${esc(p.name)}</span></nav>
       <div class="pdp">
         <div class="gallery${imgs.length > 1 ? '' : ' single'}">
           <div class="thumbs">${imgs.map((im, i) => `<button class="${i ? '' : 'on'}" data-img="${i}" aria-label="Image ${i + 1}"><img src="${esc(src(im))}" alt=""></button>`).join('')}</div>
@@ -417,6 +461,7 @@
   /* ---------- go ---------- */
   header(); footer(); renderCount(); renderBag();
   if (page === 'home') home();
+  if (page === 'categories') categories();
   if (page === 'product') product();
   if (page === 'checkout') checkout();
 })();

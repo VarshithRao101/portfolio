@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f4ef" />
+  <title>Categories — TRNT BEE Store</title>
+  <link rel="icon" href="../images/brand/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@400..600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="store.css?v=4" />
+  <link rel="stylesheet" href="campaign.css?v=11" />
+</head>
+<body data-page="categories">
+  <main class="wrap browse">
+    <div id="directory">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Store</a><span>/</span><span>Categories</span></nav>
+      <div class="shop-head">
+        <h1>Categories</h1>
+        <a class="category-all" href="index.html#shop">Shop all <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      <div class="category-stack"></div>
+    </div>
+    <div id="listing" hidden>
+      <div class="browse-info">
+        <a class="category-all" href="categories.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All categories</a>
+        <h1 id="category-name"></h1>
+        <div class="browse-options">
+          <span id="n" class="muted"></span>
+          <select class="sort" id="sort" aria-label="Sort products">
+            <option value="featured">Featured</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+          </select>
+        </div>
+        <nav id="siblings" aria-label="Other categories"></nav>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </main>
+  <script src="products.js?v=5"></script>
+  <script src="store.js?v=7"></script>
+</body>
+</html>
